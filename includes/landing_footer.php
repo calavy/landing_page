@@ -2,6 +2,7 @@
 declare(strict_types=1);
 /** @var array<string, mixed> $s */
 /** @var list<array<string, mixed>> $footerLinks */
+$appButtons = $appButtons ?? content()->getLandingAppButtons();
 ?>
 <footer class="footer-landing">
     <div class="container">
@@ -33,6 +34,13 @@ declare(strict_types=1);
                     <li class="mb-2">
                         <a href="<?= e($link['url']) ?>" target="_blank" rel="noopener">
                             <i class="bi bi-chevron-right me-1"></i><?= e($link['label']) ?>
+                        </a>
+                    </li>
+                    <?php endforeach; ?>
+                    <?php foreach ($appButtons as $app): ?>
+                    <li class="mb-2">
+                        <a href="<?= e(public_url($app['url'])) ?>" rel="noopener">
+                            <i class="bi bi-chevron-right me-1"></i><?= e($app['label']) ?>
                         </a>
                     </li>
                     <?php endforeach; ?>
