@@ -16,7 +16,7 @@ function public_base_path(): string
 
     $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
     $dir = dirname($script);
-    if (str_ends_with($dir, '/admin')) {
+    if (str_ends_with($dir, '/admin') || str_ends_with($dir, '/twibbon')) {
         $dir = dirname($dir);
     }
 
@@ -199,6 +199,97 @@ function delete_upload(?string $relativePath): void
         return;
     }
     $full = UPLOAD_PATH . '/' . ltrim($relativePath, '/');
+    if (is_file($full)) {
+        @unlink($full);
+    }
+}
+
+function slugify(string $text): string
+{
+    $text = strtolower(trim($text));
+    $text = preg_replace('/[^a-z0-9\s-]/', '', $text) ?? '';
+    $text = preg_replace('/[\s-]+/', '-', $text) ?? '';
+    return trim($text, '-');
+}
+
+function twibbon_upload_dir(): string
+{
+    return BASE_PATH . DIRECTORY_SEPARATOR . 'twibbon' . DIRECTORY_SEPARATOR . 'uploads';
+}
+
+function twibbon_frame_url(?string $path): string
+{
+    $path = trim((string) $path);
+    if ($path === '') {
+        return '';
+    }
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    return public_url($path);
+}
+
+function handle_twibbon_frame_upload(string $field): string
+{
+    if (!has_file_upload($field)) {
+        throw new RuntimeException('File frame PNG wajib diunggah.');
+    }
+
+    $error = (int) ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($error !== UPLOAD_ERR_OK) {
+        throw new RuntimeException(upload_error_message($error));
+    }
+
+    $tmp = (string) $_FILES[$field]['tmp_name'];
+    $original = (string) $_FILES[$field]['name'];
+    $mime = detect_image_mime($tmp, $original);
+    $ext = strtolower(pathinfo($original, PATHINFO_EXTENSION));
+
+    if ($mime !== 'image/png' || $ext !== 'png') {
+        throw new RuntimeException('Frame wajib berformat PNG transparan.');
+    }
+
+    $info = @getimagesize($tmp);
+    if ($info === false || (int) ($info[2] ?? 0) !== IMAGETYPE_PNG) {
+        throw new RuntimeException('File yang diunggah bukan gambar PNG yang valid.');
+    }
+
+    $dir = twibbon_upload_dir();
+    if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+        throw new RuntimeException('Folder upload tidak dapat dibuat: twibbon/uploads');
+    }
+
+    if (!is_writable($dir)) {
+        throw new RuntimeException('Folder twibbon/uploads tidak bisa ditulis. Periksa izin folder.');
+    }
+
+    $filename = uniqid('frame_', true) . '.png';
+    $target = $dir . DIRECTORY_SEPARATOR . $filename;
+
+    if (!move_uploaded_file($tmp, $target)) {
+        throw new RuntimeException('Tidak dapat menyimpan file ke twibbon/uploads/.');
+    }
+
+    return 'twibbon/uploads/' . $filename;
+}
+
+function delete_twibbon_frame(?string $relativePath): void
+{
+    if (!$relativePath || preg_match('#^https?://#i', $relativePath)) {
+        return;
+    }
+
+    $normalized = str_replace('\\', '/', ltrim($relativePath, '/'));
+    if (!str_starts_with($normalized, 'twibbon/uploads/')) {
+        return;
+    }
+
+    $filename = basename($normalized);
+    if ($filename === '' || $filename === '.' || $filename === '..') {
+        return;
+    }
+
+    $full = twibbon_upload_dir() . DIRECTORY_SEPARATOR . $filename;
     if (is_file($full)) {
         @unlink($full);
     }

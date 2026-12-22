@@ -5,6 +5,7 @@ function penerimaan_buka(string $judul, array $s, string $siteName, string $site
 {
     $GLOBALS['psb_layout_settings'] = $s;
     $page = basename((string) ($_SERVER['SCRIPT_NAME'] ?? 'pendaftaran.php'));
+    $isDaftar = $page === 'pendaftaran.php';
     ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -19,47 +20,55 @@ function penerimaan_buka(string $judul, array $s, string $siteName, string $site
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/penerimaan.css" rel="stylesheet">
 </head>
-<body class="psb-body">
-<header class="psb-top">
+<body class="psb-body<?= $isDaftar ? ' psb-page-daftar' : '' ?>">
+<header class="psb-top<?= $isDaftar ? ' psb-top-hero' : '' ?>">
     <div class="psb-wrap psb-top-inner">
         <a class="psb-brand" href="pendaftaran.php">
+            <?php if (!$isDaftar): ?>
             <img src="<?= e($siteLogo) ?>" alt="Logo <?= e($siteName) ?>">
+            <?php endif; ?>
             <span>
                 <strong><?= e($siteName) ?></strong>
+                <?php if (!$isDaftar): ?>
                 <small><?= e(psb_val($s, 'psb_header_tag')) ?></small>
+                <?php endif; ?>
             </span>
         </a>
         <nav class="psb-top-nav">
-            <a href="pendaftaran.php"<?= $page === 'pendaftaran.php' ? ' class="is-on"' : '' ?>>Halaman penerimaan</a>
+            <?php if (!$isDaftar): ?>
+            <a href="pendaftaran.php">Halaman penerimaan</a>
             <a href="index.php">Beranda pondok</a>
             <a href="formulir.php"<?= $page === 'formulir.php' ? ' class="is-on"' : '' ?>>Masuk</a>
+            <?php endif; ?>
+            <a class="psb-nav-cta" href="formulir.php">Daftar Sekarang</a>
         </nav>
     </div>
 </header>
-<?php if ($page === 'pendaftaran.php'):
-    $heroImg = trim((string) ($s['psb_hero_image'] ?? ''));
-    $heroSrc = $heroImg !== '' ? asset_url($heroImg) : '';
-    $heroH = max(160, min(520, (int) ($s['psb_hero_height'] ?? 280)));
-    $heroOv = max(0, min(80, (int) ($s['psb_hero_overlay'] ?? 50))) / 100;
-    $heroPosRaw = (string) ($s['psb_hero_position'] ?? 'center');
-    $heroPos = in_array($heroPosRaw, ['top', 'center', 'bottom'], true) ? $heroPosRaw : 'center';
+<?php if ($isDaftar):
     $heroKicker = psb_val($s, 'psb_hero_kicker');
     $heroTitle = psb_val($s, 'psb_hero_title');
     $heroLead = psb_val($s, 'psb_hero_lead');
-    $heroStyle = '--psb-hero-h:' . $heroH . 'px;--psb-hero-overlay:' . $heroOv . ';--psb-hero-pos:' . $heroPos . ';';
-    if ($heroSrc !== '') {
-        $heroStyle .= 'background-image:url(' . e($heroSrc) . ');';
-    }
     ?>
-<section class="psb-hero<?= $heroSrc !== '' ? ' has-img' : '' ?>" style="<?= $heroStyle ?>">
-    <div class="psb-wrap psb-hero-inner">
-        <p class="psb-kicker"><?= e($heroKicker) ?></p>
-        <h1><?= e($heroTitle) ?></h1>
-        <p><?= e($heroLead) ?></p>
+<section class="psb-hero psb-hero-split">
+    <div class="psb-wrap psb-hero-grid">
+        <div class="psb-hero-copy">
+            <p class="psb-kicker"><?= e($heroKicker) ?></p>
+            <h1><?= e($heroTitle) ?></h1>
+            <p><?= e($heroLead) ?></p>
+            <div class="psb-hero-actions">
+                <a class="psb-btn psb-btn-gold" href="formulir.php">Daftar Online</a>
+                <a class="psb-btn psb-btn-outline" href="#alur">Lihat Alur</a>
+            </div>
+        </div>
+        <div class="psb-hero-visual">
+            <div class="psb-hero-placeholder">
+                <span>Foto santri</span>
+            </div>
+        </div>
     </div>
 </section>
 <?php endif; ?>
-<main class="psb-wrap psb-main<?= $page === 'pendaftaran.php' ? ' has-hero' : '' ?>">
+<main class="psb-wrap psb-main<?= $isDaftar ? ' has-hero' : '' ?>">
     <?php
 }
 

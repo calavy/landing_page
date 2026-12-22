@@ -350,4 +350,69 @@ class ContentRepository
         $this->ensurePsbTables();
         $this->pdo->prepare('DELETE FROM psb_minat WHERE id = ?')->execute([$id]);
     }
+
+    /** @return list<array<string, mixed>> */
+    public function allTwibbonCampaigns(): array
+    {
+        return $this->pdo->query('SELECT * FROM twibbon_campaigns ORDER BY id DESC')->fetchAll() ?: [];
+    }
+
+    public function getTwibbonBySlug(string $slug, bool $activeOnly = true): ?array
+    {
+        $sql = 'SELECT * FROM twibbon_campaigns WHERE slug = ?';
+        if ($activeOnly) {
+            $sql .= ' AND is_active = 1';
+        }
+        $sql .= ' LIMIT 1';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$slug]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public function getTwibbonById(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM twibbon_campaigns WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public function twibbonSlugExists(string $slug, ?int $excludeId = null): bool
+    {
+        if ($excludeId) {
+            $stmt = $this->pdo->prepare('SELECT id FROM twibbon_campaigns WHERE slug = ? AND id != ? LIMIT 1');
+            $stmt->execute([$slug, $excludeId]);
+        } else {
+            $stmt = $this->pdo->prepare('SELECT id FROM twibbon_campaigns WHERE slug = ? LIMIT 1');
+            $stmt->execute([$slug]);
+        }
+        return (bool) $stmt->fetch();
+    }
+
+    /** @param array{slug:string,title:string,description:?string,frame_path:string,caption_template:?string,is_active:int} $data */
+    public function saveTwibbonCampaign(array $data, ?int $id = null): void
+    {
+        if ($id) {
+            $sql = 'UPDATE twibbon_campaigns SET slug=:slug, title=:title, description=:description, frame_path=:frame_path, caption_template=:caption_template, is_active=:is_active WHERE id=:id';
+            $data['id'] = $id;
+        } else {
+            $sql = 'INSERT INTO twibbon_campaigns (slug, title, description, frame_path, caption_template, is_active) VALUES (:slug, :title, :description, :frame_path, :caption_template, :is_active)';
+        }
+        $this->pdo->prepare($sql)->execute($data);
+    }
+
+    public function toggleTwibbonCampaign(int $id): void
+    {
+        $this->pdo->prepare('UPDATE twibbon_campaigns SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?')->execute([$id]);
+    }
+
+    public function deleteTwibbonCampaign(int $id): void
+    {
+        $row = $this->getTwibbonById($id);
+        if ($row) {
+            delete_twibbon_frame($row['frame_path'] ?? null);
+        }
+        $this->pdo->prepare('DELETE FROM twibbon_campaigns WHERE id = ?')->execute([$id]);
+    }
 }

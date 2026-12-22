@@ -20,6 +20,7 @@ $menu = [
     ['file' => 'programs', 'label' => 'Program Unggulan', 'icon' => 'bi-journal-bookmark'],
     ['file' => 'stats', 'label' => 'Angka Bicara', 'icon' => 'bi-bar-chart'],
     ['file' => 'articles', 'label' => 'Tausiyah & Berita', 'icon' => 'bi-newspaper'],
+    ['file' => 'twibbon', 'label' => 'Twibbon', 'icon' => 'bi-badge-ad'],
     ['file' => 'settings-sections', 'label' => 'Judul Section', 'icon' => 'bi-type'],
     ['file' => 'settings-footer', 'label' => 'Footer & Kontak', 'icon' => 'bi-geo-alt'],
     ['file' => 'settings-psb', 'label' => 'Penerimaan Santri Baru', 'icon' => 'bi-person-plus'],
