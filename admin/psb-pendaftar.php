@@ -75,7 +75,12 @@ $templatePanitia = psb_wa_template($s, 'panitia');
 $templatePendaftar = psb_wa_template($s, 'pendaftar');
 admin_header('Data Santri PSB');
 ?>
-<div class="card card-admin mb-4">
+<p class="text-muted small mb-3">Setiap bagian bisa diciutkan. Klik judul untuk membuka bagian yang ingin diolah.</p>
+<div class="psb-admin-section-toolbar">
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-psb-sections="open">Buka semua</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-psb-sections="close">Ciutkan semua</button>
+</div>
+<div class="card card-admin mb-4 psb-admin-section" id="wa">
     <div class="card-body">
         <h6 class="mb-3">Otomatisasi WhatsApp Fonnte</h6>
         <form method="post">
@@ -111,7 +116,7 @@ admin_header('Data Santri PSB');
     </div>
 </div>
 
-<div class="card card-admin">
+<div class="card card-admin psb-admin-section" id="daftar">
     <div class="card-body p-0">
         <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
@@ -134,13 +139,14 @@ admin_header('Data Santri PSB');
                         <th>Alamat</th>
                         <th>Nama orang tua</th>
                         <th>WhatsApp</th>
+                        <th>Dokumen</th>
                         <th>Status</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php if ($daftar === []): ?>
-                <tr><td colspan="9" class="text-muted p-3">Belum ada data.</td></tr>
+                <tr><td colspan="10" class="text-muted p-3">Belum ada data.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($daftar as $row): ?>
                 <?php $isDiterima = ($row['status'] ?? '') === 'diterima'; ?>
@@ -155,6 +161,25 @@ admin_header('Data Santri PSB');
                     <td><?= e((string) ($row['alamat'] ?? '-')) ?></td>
                     <td><?= e((string) $row['nama_wali']) ?></td>
                     <td><?= e((string) $row['no_wa']) ?></td>
+                    <td>
+                        <?php
+                        $savedDocs = psb_formulir_saved_docs(isset($row['dokumen']) ? (string) $row['dokumen'] : null);
+                        $docLabels = [];
+                        foreach (psb_formulir_docs($s) as $docCfg) {
+                            $docLabels[$docCfg['key']] = $docCfg['label'];
+                        }
+                        ?>
+                        <?php if ($savedDocs === []): ?>
+                        <span class="text-muted">-</span>
+                        <?php else: ?>
+                        <div class="d-flex flex-column gap-1">
+                            <?php foreach ($savedDocs as $docKey => $docFile): ?>
+                            <a href="psb-dokumen.php?id=<?= (int) $row['id'] ?>&doc=<?= e($docKey) ?>" target="_blank" rel="noopener"><?= e($docLabels[$docKey] ?? $docKey) ?></a>
+                            <?php if (!empty($docFile['drive_id'])): ?><small class="text-success">Drive</small><?php endif; ?>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endif; ?>
+                    </td>
                     <td>
                         <?php if ($isDiterima): ?>
                         <span class="badge text-bg-success">Diterima</span>
@@ -179,4 +204,5 @@ admin_header('Data Santri PSB');
         <div class="p-3 text-muted small">Unduhan XLSX dan CSV berisi daftar santri yang sudah diterima.</div>
     </div>
 </div>
+<script src="assets/psb-sections.js?v=<?= e((string) filemtime(__DIR__ . '/assets/psb-sections.js')) ?>"></script>
 <?php admin_footer(); ?>

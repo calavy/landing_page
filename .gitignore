@@ -2,6 +2,11 @@
 uploads/images/*
 !uploads/images/.gitkeep
 
+# Kunci Google Drive (jangan commit)
+config/google-drive-service-account.json
+config/google-drive-oauth-client.json
+config/google-drive-oauth-token.json
+
 # OS / editor
 .DS_Store
 Thumbs.db

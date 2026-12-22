@@ -15,6 +15,9 @@ require_once BASE_PATH . '/includes/Database.php';
 require_once BASE_PATH . '/includes/ContentRepository.php';
 require_once BASE_PATH . '/includes/helpers.php';
 require_once BASE_PATH . '/includes/psb_content.php';
+require_once BASE_PATH . '/includes/psb_theme.php';
+require_once BASE_PATH . '/includes/psb_formulir.php';
+require_once BASE_PATH . '/includes/psb_drive.php';
 
 function db(): PDO
 {

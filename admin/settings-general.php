@@ -43,7 +43,7 @@ admin_header('Umum & Tombol Navbar');
                 <div class="col-md-6">
                     <label class="form-label">Logo Navbar</label>
                     <input type="text" name="site_logo_path" class="form-control mb-2" placeholder="assets/images/logo-nme.png" value="<?= e($s['site_logo'] ?? 'assets/images/logo-nme.png') ?>">
-                    <input type="file" name="site_logo_file" class="form-control" accept="image/*">
+                    <input type="file" name="site_logo_file" class="form-control" accept="image/jpeg,image/png,image/webp">
                     <?php $logoPreview = asset_url($s['site_logo'] ?? 'assets/images/logo-nme.png'); ?>
                     <img src="<?= e($logoPreview) ?>" alt="Logo" class="preview-thumb mt-2" style="max-height:64px;width:auto;">
                 </div>

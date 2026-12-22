@@ -1,10 +1,11 @@
 :root {
-    --navy: #0c1f3d;
-    --emerald: #0e7a56;
-    --gold: #c9a227;
-    --gold-light: #f5e6b8;
-    --cream: #faf8f3;
-    --mint: #eef8f4;
+    --navy: var(--warna-utama);
+    --emerald: var(--warna-utama);
+    --gold: var(--warna-aksen);
+    --gold-light: var(--aksen-muda);
+    --cream: var(--latar-halaman);
+    --psb-page: var(--latar-halaman);
+    --tinggi-hero: 75vh;
 }
 
 * { box-sizing: border-box; }
@@ -12,22 +13,36 @@
 body.psb-body {
     margin: 0;
     font-family: "Poppins", "Segoe UI", sans-serif;
-    background: var(--psb-page, var(--cream));
-    color: var(--navy);
+    background: var(--latar-halaman);
+    color: var(--teks);
     min-height: 100vh;
     line-height: 1.6;
 }
 
-.psb-wrap { width: min(920px, calc(100% - 1.5rem)); margin: 0 auto; }
-.psb-page-daftar .psb-wrap { width: min(1080px, calc(100% - 2.4rem)); }
+.psb-wrap { width: min(1200px, calc(100% - 2.4rem)); margin: 0 auto; }
+.psb-page-formulir .psb-form { max-width: 920px; }
 
 .psb-top {
-    background: var(--navy);
-    color: #fff;
-    border-bottom: 3px solid var(--gold);
+    background: var(--warna-utama);
+    color: var(--teks-header);
+    border-bottom: 0;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+.psb-page-home .psb-top-home {
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: transparent;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.psb-page-home .psb-top-home.is-scrolled {
+    background: var(--warna-utama);
+    box-shadow: 0 10px 28px var(--bayangan);
 }
 .psb-banner {
-    background-color: var(--navy);
+    background-color: var(--warna-utama);
     background-image: var(--psb-hero-bg, none);
     background-size: var(--psb-hero-bg-size, auto);
     background-position: center;
@@ -35,9 +50,42 @@ body.psb-body {
     border-radius: 0 0 2rem 2rem;
     overflow: hidden;
 }
-.psb-top-hero {
-    background: transparent;
-    border-bottom: 0;
+.psb-page-daftar .psb-banner {
+    position: relative;
+    min-height: var(--tinggi-hero);
+    background-image: none;
+    background-color: var(--warna-utama);
+}
+.psb-hero-bg,
+.psb-hero-shade {
+    position: absolute;
+    inset: 0;
+}
+.psb-hero-bg img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--psb-hero-focus, center center);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+.psb-hero-bg img.is-active {
+    opacity: 1;
+}
+.psb-hero-shade {
+    z-index: 1;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--warna-utama) 92%, transparent),
+        color-mix(in srgb, var(--warna-utama) 60%, transparent)
+    );
+    pointer-events: none;
+}
+.psb-hero-wrap {
+    width: min(1320px, calc(100% - 2.4rem));
+    margin: 0 auto;
 }
 
 .psb-top-inner {
@@ -47,7 +95,16 @@ body.psb-body {
     gap: 1rem;
     padding: 0.85rem 0;
 }
-.psb-page-daftar .psb-top-inner { padding: 1.35rem 0 0.2rem; }
+.psb-page-daftar .psb-brand { min-width: 0; }
+.psb-page-daftar .psb-brand img {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    object-fit: cover;
+    background: var(--latar-kartu);
+    border-radius: 50%;
+    overflow: hidden;
+}
 .psb-page-daftar .psb-brand strong { font-size: 1.12rem; font-weight: 700; }
 .psb-page-daftar .psb-nav-cta { padding: 0.58rem 1.2rem; font-size: 0.9rem; }
 
@@ -55,7 +112,7 @@ body.psb-body {
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    color: #fff;
+    color: var(--teks-header);
     text-decoration: none;
 }
 
@@ -63,12 +120,12 @@ body.psb-body {
     width: 46px;
     height: 46px;
     object-fit: contain;
-    background: #fff;
+    background: var(--latar-kartu);
     border-radius: 50%;
 }
 
 .psb-brand strong { display: block; font-size: 0.98rem; }
-.psb-brand small { color: var(--gold-light); font-size: 0.78rem; }
+.psb-brand small { color: var(--aksen-muda); font-size: 0.78rem; }
 
 .psb-top-nav {
     display: flex;
@@ -77,29 +134,29 @@ body.psb-body {
     flex-wrap: wrap;
 }
 .psb-top-nav a {
-    color: #fff;
+    color: var(--teks-header);
     text-decoration: none;
     font-size: 0.92rem;
 }
 .psb-top-nav a:hover,
-.psb-top-nav a.is-on { color: var(--gold-light); }
+.psb-top-nav a.is-on { color: var(--aksen-muda); }
 
 .psb-nav-cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--gold);
-    color: var(--navy) !important;
-    border-radius: 999px;
+    background: var(--warna-aksen);
+    color: var(--teks-tombol) !important;
+    border-radius: 20px;
     padding: 0.48rem 1.05rem;
     font-weight: 650;
     font-size: 0.88rem;
 }
-.psb-nav-cta:hover { filter: brightness(1.08); color: var(--navy) !important; }
+.psb-nav-cta:hover { filter: brightness(1.08); color: var(--teks-tombol) !important; }
 
 .psb-hero-split {
     background: transparent;
-    color: #fff;
+    color: var(--teks-hero);
     border-radius: 0;
     padding: 2.4rem 0 0;
 }
@@ -110,7 +167,7 @@ body.psb-body {
     align-items: stretch;
 }
 .psb-hero-copy .psb-kicker {
-    color: var(--gold);
+    color: var(--warna-aksen);
     letter-spacing: 0.08em;
     font-size: 0.78rem;
 }
@@ -119,7 +176,7 @@ body.psb-body {
     margin: 0.45rem 0 0.95rem;
     font-weight: 700;
     line-height: 1.12;
-    color: #fff;
+    color: var(--teks-hero);
 }
 .psb-hero-copy {
     align-self: center;
@@ -128,7 +185,7 @@ body.psb-body {
 .psb-hero-copy p {
     margin: 0;
     max-width: 34rem;
-    color: #d5deea;
+    color: var(--aksen-muda);
     font-size: 0.98rem;
 }
 .psb-hero-actions {
@@ -168,44 +225,32 @@ body.psb-body {
 .psb-hero-visual img.is-active {
     opacity: 1;
 }
-.psb-hero-label {
-    position: absolute;
-    left: var(--psb-hero-x, 50%);
-    bottom: 0.55rem;
-    transform: translateX(calc(-1 * var(--psb-hero-x, 50%)));
-    z-index: 2;
-    padding: 0.18rem 0.55rem;
-    border-radius: 999px;
-    background: rgba(8, 18, 36, 0.55);
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    line-height: 1.3;
-    white-space: nowrap;
-    pointer-events: none;
-}
 .psb-hero-placeholder {
     min-height: 180px;
     height: auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #d7e0ee;
+    color: var(--aksen-muda);
     font-weight: 500;
     letter-spacing: 0.02em;
     background: transparent;
 }
 
-.psb-main { padding: 1.4rem 0 2.5rem; }
-.psb-main.has-hero { padding-top: 2.4rem; }
-.psb-page-daftar .psb-main { padding-bottom: 5.2rem; }
+.psb-main { padding: 72px 0 5.2rem; }
+.psb-main.has-hero { padding-top: 72px; }
+.psb-page-daftar .psb-main { padding-top: 72px; padding-bottom: 5.2rem; }
 
-.psb-section { margin-top: 2.6rem; }
+.psb-section { margin-top: 72px; scroll-margin-top: 5.5rem; }
 .psb-section:first-of-type { margin-top: 0; }
+.psb-page-daftar .psb-section,
+.psb-page-daftar .psb-cta-banner,
+.psb-cta-banner { margin-top: 72px; scroll-margin-top: 5.5rem; }
+.psb-main > .psb-section:first-of-type { margin-top: 0; }
+.psb-page-daftar .psb-main > .psb-section:first-of-type { margin-top: 0; }
 
 .psb-kicker {
-    color: var(--emerald);
+    color: var(--warna-utama);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -217,6 +262,7 @@ body.psb-body {
     font-size: 1.7rem;
     margin: 0.2rem 0 0.6rem;
     font-weight: 700;
+    color: var(--teks);
 }
 .psb-page-daftar .psb-section > h1 {
     font-size: 1.9rem;
@@ -225,23 +271,26 @@ body.psb-body {
 }
 
 .psb-main > p,
-.psb-section > p { margin: 0 0 1rem; color: #3a4a5c; }
+.psb-section > p { margin: 0 0 1rem; color: var(--teks-redup); }
 
 .psb-card {
-    background: #fff;
-    border: 1px solid #e6efe9;
-    border-radius: 1rem;
+    background: var(--latar-kartu);
+    border: 1px solid var(--garis);
+    border-radius: 20px;
     padding: 1.35rem 1.3rem;
-    box-shadow: 0 10px 28px rgba(12, 31, 61, 0.06);
+    box-shadow: 0 10px 28px var(--bayangan);
 }
 
 .psb-card + .psb-card { margin-top: 1rem; }
+.psb-page-daftar .psb-grid-3 .psb-card,
+.psb-page-daftar .psb-steps .psb-card { margin-top: 0; }
 
 .psb-card h2,
 .psb-card h3,
 .psb-card h5 {
     margin: 0 0 0.45rem;
     font-size: 1.05rem;
+    color: var(--teks);
 }
 
 .psb-grid-3 {
@@ -253,11 +302,11 @@ body.psb-body {
 .psb-feature {
     padding: 1.55rem 1.4rem 1.6rem;
     border: 0;
-    border-radius: 1.15rem;
-    box-shadow: 0 10px 28px rgba(12, 31, 61, 0.05);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px var(--bayangan);
 }
 .psb-feature h2 { font-size: 1.15rem; margin-bottom: 0.45rem; }
-.psb-feature p { margin: 0; color: #5b6770; font-size: 0.95rem; }
+.psb-feature p { margin: 0; color: var(--teks-redup); font-size: 0.95rem; }
 
 .psb-kegiatan {
     overflow: hidden;
@@ -278,6 +327,12 @@ body.psb-body {
     flex: 0 0 300px;
     display: block;
 }
+.psb-page-daftar .psb-kegiatan-track img {
+    width: 280px;
+    height: 320px;
+    aspect-ratio: 7 / 8;
+    flex-basis: 280px;
+}
 .psb-kegiatan:hover .psb-kegiatan-track {
     animation-play-state: paused;
 }
@@ -293,17 +348,17 @@ body.psb-body {
     margin-top: 0.2rem;
 }
 .psb-step {
-    background: transparent;
-    border-radius: 0;
-    padding: 0.9rem 0.15rem 0.2rem;
-    box-shadow: none;
-    border-top: 3px solid var(--gold);
+    background: var(--latar-kartu);
+    border-radius: 20px;
+    padding: 1.15rem 1.1rem 1.2rem;
+    box-shadow: 0 10px 28px var(--bayangan);
+    border: 0;
 }
 .psb-step-num {
     display: block;
     font-size: 1.85rem;
     font-weight: 700;
-    color: #8a6d12;
+    color: var(--warna-aksen);
     padding-top: 0.15rem;
     border-top: 0;
     line-height: 1.1;
@@ -312,23 +367,24 @@ body.psb-body {
     margin: 0.2rem 0 0;
     font-size: 1.02rem;
     font-weight: 500;
+    color: var(--teks);
 }
 .psb-step h2 a { color: inherit; text-decoration: none; }
-.psb-step h2 a:hover { color: var(--emerald); }
-.psb-step p { margin: 0; color: #3a4a5c; font-size: 0.92rem; }
+.psb-step h2 a:hover { color: var(--warna-utama); }
+.psb-step p { margin: 0; color: var(--teks-redup); font-size: 0.92rem; }
 
 .psb-cta-banner {
     margin-top: 2.2rem;
-    background: var(--gold-light);
-    color: var(--navy);
-    border-radius: 1.35rem;
+    background: var(--aksen-muda);
+    color: var(--teks);
+    border-radius: 20px;
     padding: 1.7rem 1.8rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1.2rem;
 }
-.psb-cta-banner .psb-kicker { color: var(--navy); }
+.psb-cta-banner .psb-kicker { color: var(--teks); }
 .psb-cta-banner h2 { margin: 0 0 0.35rem; font-size: 1.45rem; }
 .psb-cta-banner p { margin: 0; max-width: 40rem; }
 .psb-cta-banner-actions {
@@ -349,7 +405,7 @@ body.psb-body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 999px;
+    border-radius: 20px;
     padding: 0.7rem 1.2rem;
     text-decoration: none;
     border: 0;
@@ -359,30 +415,30 @@ body.psb-body {
     cursor: pointer;
 }
 
-.psb-btn-gold { background: var(--gold); color: var(--navy); }
-.psb-btn-gold:hover { filter: brightness(1.08); color: var(--navy); }
-.psb-btn-green { background: var(--emerald); color: #fff; }
-.psb-btn-green:hover { background: #0c6949; color: #fff; }
+.psb-btn-gold { background: var(--warna-aksen); color: var(--teks-tombol); }
+.psb-btn-gold:hover { filter: brightness(1.08); color: var(--teks-tombol); }
+.psb-btn-green { background: var(--warna-utama); color: var(--teks-header); }
+.psb-btn-green:hover { filter: brightness(1.08); background: var(--warna-utama); color: var(--teks-header); }
 .psb-btn-line {
-    background: #fff;
-    color: var(--navy);
-    border: 1px solid #d5ddd8;
+    background: var(--latar-kartu);
+    color: var(--teks);
+    border: 1px solid var(--garis);
 }
-.psb-btn-line:hover { border-color: var(--gold); color: var(--navy); }
+.psb-btn-line:hover { border-color: var(--warna-aksen); color: var(--teks); }
 .psb-btn-outline {
     background: transparent;
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    color: var(--teks-hero);
+    border: 1px solid var(--aksen-muda);
 }
-.psb-btn-outline:hover { border-color: var(--gold); color: var(--gold-light); }
-.psb-btn-navy { background: var(--navy); color: #fff; }
-.psb-btn-navy:hover { filter: brightness(1.12); color: #fff; }
+.psb-btn-outline:hover { border-color: var(--warna-aksen); color: var(--aksen-muda); }
+.psb-btn-navy { background: var(--warna-utama); color: var(--teks-header); }
+.psb-btn-navy:hover { filter: brightness(1.12); color: var(--teks-header); }
 .psb-btn-navy-line {
     background: transparent;
-    color: var(--navy);
-    border: 1px solid var(--navy);
+    color: var(--teks);
+    border: 1px solid var(--warna-utama);
 }
-.psb-btn-navy-line:hover { background: rgba(12, 31, 61, 0.08); color: var(--navy); }
+.psb-btn-navy-line:hover { background: var(--mint); color: var(--teks); }
 
 .psb-grid-2 {
     display: grid;
@@ -400,15 +456,86 @@ body.psb-body {
     margin: 0 0 1.4rem;
 }
 .psb-page-nav a {
-    color: var(--navy);
+    color: var(--teks);
     text-decoration: none;
     font-size: 0.92rem;
     font-weight: 500;
 }
-.psb-page-nav a:hover { color: var(--emerald); }
+.psb-page-nav a:hover { color: var(--warna-utama); }
 
 .psb-syarat { padding-left: 1.2rem; margin: 0.4rem 0 0; }
 .psb-syarat li { margin: 0.35rem 0; }
+
+.psb-biaya-summary { margin: 0 0 1.2rem; }
+.psb-biaya-summary h2 {
+    margin: 0 0 0.7rem;
+    font-size: 1.05rem;
+    color: var(--teks);
+}
+.psb-biaya-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+.psb-biaya-summary-card {
+    background: var(--latar-kartu);
+    border: 1px solid var(--garis);
+    border-top: 0;
+    border-radius: 20px;
+    box-shadow: 0 10px 28px var(--bayangan);
+    padding: 0.85rem 0.9rem;
+}
+.psb-biaya-summary-card span {
+    display: block;
+    color: var(--biaya-color, var(--warna-utama));
+    font-weight: 700;
+}
+.psb-biaya-summary-card strong {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 1.15rem;
+    color: var(--teks);
+}
+.psb-biaya-summary-card small {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--teks-redup);
+    font-size: 0.75rem;
+}
+.psb-biaya-group { margin: 0 0 1rem; }
+.psb-biaya-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--latar-kartu);
+    border: 1px solid var(--garis);
+    box-shadow: 0 8px 22px var(--bayangan);
+}
+.psb-biaya-table th,
+.psb-biaya-table td {
+    border: 1px solid var(--garis);
+    padding: 0.48rem 0.75rem;
+    font-size: 0.95rem;
+    text-align: left;
+    color: var(--teks);
+}
+.psb-biaya-table thead th {
+    background: color-mix(in srgb, var(--biaya-color, var(--warna-utama)) 14%, var(--latar-kartu));
+    color: var(--biaya-color, var(--warna-utama));
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border-top: 0;
+}
+.psb-biaya-table td:last-child,
+.psb-biaya-table tfoot th:last-child {
+    text-align: right;
+    white-space: nowrap;
+    width: 9.5rem;
+}
+.psb-biaya-table tfoot th {
+    font-weight: 700;
+    background: var(--mint);
+}
 
 .psb-chips {
     display: flex;
@@ -420,8 +547,8 @@ body.psb-body {
 }
 .psb-chips li {
     background: var(--mint);
-    color: var(--navy);
-    border: 1px solid #d5eadf;
+    color: var(--teks);
+    border: 1px solid var(--garis);
     border-radius: 999px;
     padding: 0.4rem 0.85rem;
     font-size: 0.86rem;
@@ -434,11 +561,11 @@ body.psb-body {
     gap: 1rem;
 }
 .psb-sarana-card {
-    background: #fff;
-    border: 1px solid #e6efe9;
-    border-radius: 1.15rem;
+    background: var(--latar-kartu);
+    border: 1px solid var(--garis);
+    border-radius: 20px;
     padding: 1.25rem 1.15rem 1.3rem;
-    box-shadow: 0 10px 28px rgba(12, 31, 61, 0.05);
+    box-shadow: 0 10px 28px var(--bayangan);
 }
 .psb-sarana-icon {
     display: inline-flex;
@@ -448,7 +575,7 @@ body.psb-body {
     justify-content: center;
     border-radius: 14px;
     background: var(--mint);
-    color: var(--emerald);
+    color: var(--warna-utama);
     margin-bottom: 0.75rem;
 }
 .psb-sarana-icon svg {
@@ -464,6 +591,7 @@ body.psb-body {
     margin: 0;
     font-size: 1rem;
     font-weight: 600;
+    color: var(--teks);
 }
 
 .psb-js .psb-reveal {
@@ -487,12 +615,12 @@ body.psb-body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--emerald);
-    color: #fff;
-    box-shadow: 0 10px 24px rgba(12, 31, 61, 0.22);
+    background: var(--warna-utama);
+    color: var(--teks-header);
+    box-shadow: 0 10px 24px var(--bayangan-kuat);
     text-decoration: none;
 }
-.psb-wa-float:hover { background: #0c6949; color: #fff; }
+.psb-wa-float:hover { filter: brightness(1.08); color: var(--teks-header); }
 .psb-wa-float svg {
     width: 28px;
     height: 28px;
@@ -500,20 +628,36 @@ body.psb-body {
 }
 
 .psb-alert { border-radius: 12px; padding: 0.75rem 0.9rem; margin-bottom: 0.9rem; }
-.psb-alert-danger { background: #fdecef; color: #7a1e2b; }
-.psb-alert-ok { background: var(--mint); color: #0c5c40; }
+.psb-alert-danger { background: var(--bahaya-latar); color: var(--bahaya-teks); }
+.psb-alert-ok { background: var(--mint); color: var(--sukses-teks); }
 
-.psb-form label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 0.25rem; }
+.psb-form label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 0.25rem; color: var(--teks); }
 .psb-form input,
 .psb-form select,
 .psb-form textarea {
     width: 100%;
-    border: 1px solid #d5e0da;
+    border: 1px solid var(--garis);
     border-radius: 10px;
     padding: 0.65rem 0.75rem;
     font: inherit;
-    background: #fff;
+    background: var(--latar-kartu);
+    color: var(--teks);
     margin-bottom: 0.75rem;
+}
+.psb-form input[type="file"] {
+    padding: 0.5rem 0.65rem;
+    margin-bottom: 0.2rem;
+}
+.psb-form-docs-title {
+    margin: 0.4rem 0 0.25rem;
+    font-size: 1.05rem;
+    color: var(--teks);
+}
+.psb-form-docs-lead,
+.psb-form-file-hint {
+    margin: 0 0 0.75rem;
+    color: var(--teks-redup);
+    font-size: 0.82rem;
 }
 
 .psb-galeri {
@@ -524,24 +668,124 @@ body.psb-body {
 }
 .psb-galeri figure {
     margin: 0;
-    background: #fff;
+    background: var(--latar-kartu);
     border-radius: 1rem;
     overflow: hidden;
-    border: 1px solid #e6efe9;
-    box-shadow: 0 10px 28px rgba(12, 31, 61, 0.05);
+    border: 1px solid var(--garis);
+    box-shadow: 0 10px 28px var(--bayangan);
 }
 .psb-galeri img { width: 100%; height: 150px; object-fit: cover; display: block; }
-.psb-galeri figcaption { font-size: 0.78rem; padding: 0.4rem 0.55rem; }
+.psb-galeri figcaption { font-size: 0.78rem; padding: 0.4rem 0.55rem; color: var(--teks); }
 
 .psb-foot {
-    background: var(--navy);
-    color: var(--gold-light);
+    background: var(--warna-utama);
+    color: var(--aksen-muda);
     padding: 1rem 0;
     font-size: 0.85rem;
 }
 
-.psb-card a:not(.psb-btn) { color: var(--emerald); text-decoration: none; }
-.psb-card a:not(.psb-btn):hover { color: var(--navy); }
+.psb-page-daftar .psb-nav-cta {
+    background: var(--warna-aksen);
+    color: var(--teks-tombol) !important;
+}
+.psb-page-daftar .psb-section > h1,
+.psb-page-daftar .psb-card h2,
+.psb-page-daftar .psb-sarana-card h2,
+.psb-page-daftar .psb-feature h2,
+.psb-page-daftar .psb-cta-banner h2,
+.psb-page-daftar .psb-step h2 {
+    color: var(--teks);
+}
+.psb-page-daftar .psb-cta-banner {
+    background: var(--aksen-muda);
+    color: var(--teks);
+    border: 0;
+}
+.psb-page-daftar .psb-btn-gold {
+    background: var(--warna-aksen);
+    color: var(--teks-tombol);
+}
+.psb-page-daftar .psb-btn-gold:hover {
+    filter: brightness(1.08);
+    color: var(--teks-tombol);
+}
+.psb-page-daftar .psb-grid-program {
+    align-items: start;
+}
+.psb-program-detail {
+    margin: 0.55rem 0 0;
+    color: var(--teks-redup);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+.psb-page-daftar .psb-hero-split {
+    position: relative;
+    z-index: 2;
+    min-height: var(--tinggi-hero);
+    display: flex;
+    align-items: stretch;
+    padding-top: 0.35rem;
+}
+.psb-page-daftar .psb-hero-grid {
+    min-height: var(--tinggi-hero);
+    align-items: end;
+}
+.psb-page-daftar .psb-hero-copy {
+    align-self: center;
+    padding-bottom: 2.2rem;
+}
+.psb-page-daftar .psb-hero-visual {
+    min-height: 0;
+    height: 100%;
+    align-self: stretch;
+}
+.psb-page-daftar .psb-hero-visual img {
+    height: var(--psb-santri-h, 70%);
+    max-height: var(--psb-santri-h, 70%);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+}
+.psb-page-daftar .psb-foot-daftar,
+.psb-foot-daftar {
+    background: var(--warna-utama);
+    color: var(--aksen-muda);
+    padding: 1.7rem 0 1.85rem;
+    font-size: 0.92rem;
+}
+.psb-foot-daftar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding-right: 4.4rem;
+}
+.psb-foot-daftar .psb-btn-gold {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.psb-foot-daftar-copy strong {
+    display: block;
+    color: var(--teks-header);
+    font-size: 1.12rem;
+    margin-bottom: 0.35rem;
+}
+.psb-foot-daftar-copy p {
+    margin: 0.2rem 0 0;
+    max-width: 42rem;
+    line-height: 1.55;
+}
+.psb-foot-daftar-copy a {
+    color: var(--aksen-muda);
+    text-decoration: none;
+}
+.psb-foot-daftar-copy a:hover {
+    color: var(--teks-header);
+}
+
+.psb-card a:not(.psb-btn) { color: var(--warna-utama); text-decoration: none; }
+.psb-card a:not(.psb-btn):hover { color: var(--teks); }
 
 .psb-sosial { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 .psb-sosial a {
@@ -552,7 +796,7 @@ body.psb-body {
     justify-content: center;
     border-radius: 50%;
     background: var(--mint);
-    color: var(--emerald);
+    color: var(--warna-utama);
     text-decoration: none;
     font-size: 0.85rem;
 }
@@ -566,16 +810,39 @@ body.psb-body {
 
 @media (max-width: 700px) {
     .psb-top-inner { flex-direction: column; align-items: flex-start; }
+    .psb-biaya-summary-grid { grid-template-columns: 1fr; }
+    .psb-biaya-table th,
+    .psb-biaya-table td { padding: 0.42rem 0.55rem; font-size: 0.88rem; }
+    .psb-biaya-table td:last-child,
+    .psb-biaya-table th:last-child,
+    .psb-biaya-table tfoot th:last-child { width: 8.2rem; padding-right: 4rem; }
     .psb-hero-grid,
     .psb-grid-2,
     .psb-grid-3,
     .psb-galeri,
     .psb-steps { grid-template-columns: 1fr; }
-    .psb-page-daftar .psb-wrap { width: min(1080px, calc(100% - 1.4rem)); }
-    .psb-page-daftar .psb-top-inner { flex-direction: row; align-items: center; }
+    .psb-wrap { width: min(1200px, calc(100% - 1.4rem)); }
+    .psb-brand img { width: 40px; height: 40px; }
+    .psb-brand strong { font-size: 1rem; }
     .psb-banner { border-radius: 0 0 1.3rem 1.3rem; }
+    .psb-hero-wrap { width: min(1320px, calc(100% - 1.4rem)); }
     .psb-hero-split { padding: 1.5rem 0 0; border-radius: 0; }
     .psb-hero-copy { padding-bottom: 1.4rem; }
+    .psb-page-daftar .psb-banner,
+    .psb-page-daftar .psb-hero-split,
+    .psb-page-daftar .psb-hero-grid {
+        min-height: 0;
+        height: auto;
+    }
+    .psb-page-daftar .psb-hero-grid {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+    }
+    .psb-page-daftar .psb-hero-copy {
+        align-self: start;
+        padding-top: 0.6rem;
+        padding-bottom: 0.8rem;
+    }
     .psb-hero-visual {
         min-height: min(var(--psb-hero-h, 420px), 320px);
         height: auto;
@@ -586,21 +853,81 @@ body.psb-body {
         max-width: 100%;
         max-height: min(100%, min(var(--psb-hero-h, 420px), 320px));
     }
-    .psb-hero-label {
-        bottom: 0.4rem;
-        font-size: 0.68rem;
-        padding: 0.16rem 0.48rem;
+    .psb-main,
+    .psb-main.has-hero,
+    .psb-page-daftar .psb-main { padding-top: 48px; }
+    .psb-section,
+    .psb-cta-banner,
+    .psb-page-daftar .psb-section,
+    .psb-page-daftar .psb-cta-banner { margin-top: 48px; scroll-margin-top: 12rem; }
+    .psb-page-daftar .psb-hero-visual {
+        min-height: 320px;
+        height: 320px;
+    }
+    .psb-page-daftar .psb-hero-visual img {
+        height: auto;
+        max-height: 320px;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+        object-position: bottom center;
+    }
+    .psb-page-daftar .psb-kegiatan-track img {
+        width: 220px;
+        height: 280px;
+        flex-basis: 220px;
     }
     .psb-hero-placeholder { min-height: 140px; }
-    h1 { font-size: 1.4rem; }
+    .psb-body h1 { font-size: 1.4rem; }
     .psb-hero-copy h1 { font-size: 1.85rem; }
-    .psb-main.has-hero { padding-top: 1.6rem; }
+    .psb-main.has-hero { padding-top: 48px; }
+    .psb-page-daftar .psb-main.has-hero { padding-top: 48px; }
+    .psb-page-home .section-padding,
+    .psb-page-home .stats-section { padding: 48px 0; }
+    .psb-page-home .psb-top-inner { flex-direction: column; align-items: flex-start; }
     .psb-sarana-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .psb-foot-daftar-inner { flex-direction: column; align-items: flex-start; padding-right: 0; padding-bottom: 3.4rem; }
+    .psb-main { padding-bottom: 5.5rem; }
     .psb-wa-float { width: 50px; height: 50px; right: 0.85rem; bottom: 0.85rem; }
     .psb-wa-float svg { width: 24px; height: 24px; }
 }
 
+.psb-page-home .container {
+    width: min(1200px, calc(100% - 2.4rem));
+    max-width: 1200px;
+}
+.psb-page-home .hero-section {
+    padding-top: 5.5rem;
+}
+.psb-page-home .hero-overlay {
+    background: color-mix(in srgb, var(--warna-utama) 62%, transparent);
+}
+.psb-grid-3,
+.psb-grid-2,
+.psb-sarana-grid,
+.psb-steps {
+    align-items: stretch;
+}
+.psb-feature,
+.psb-card,
+.psb-sarana-card,
+.psb-step {
+    height: 100%;
+}
+.psb-foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
+}
+.psb-nav-cta,
+.psb-btn {
+    border-radius: 20px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .psb-page-home .psb-top-home {
+        transition: none;
+    }
     .psb-kegiatan {
         overflow-x: auto;
         overflow-y: hidden;
@@ -616,7 +943,8 @@ body.psb-body {
         transform: none;
         transition: none;
     }
-    .psb-hero-visual img {
+    .psb-hero-visual img,
+    .psb-hero-bg img {
         transition: none;
     }
 }

@@ -53,7 +53,7 @@ admin_header('Jejak Langkah Muassis');
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Upload Foto</label>
-                    <input type="file" name="muassis_file" class="form-control" accept="image/*">
+                    <input type="file" name="muassis_file" class="form-control" accept="image/jpeg,image/png,image/webp">
                     <?php if (!empty($s['muassis_image'])): ?>
                     <img src="<?= e(asset_url($s['muassis_image'])) ?>" class="preview-thumb mt-2">
                     <?php endif; ?>

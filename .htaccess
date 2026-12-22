@@ -5,4 +5,5 @@ Options -Indexes
     # Lindungi folder includes dan database dari akses langsung
     RewriteRule ^includes/ - [F,L]
     RewriteRule ^database/ - [F,L]
+    RewriteRule ^config/ - [F,L]
 </IfModule>

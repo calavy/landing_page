@@ -343,17 +343,35 @@ class ContentRepository
         if (!in_array('diterima_at', $cols, true)) {
             $this->pdo->exec('ALTER TABLE psb_minat ADD COLUMN diterima_at TIMESTAMP NULL DEFAULT NULL AFTER status');
         }
+        if (!in_array('dokumen', $cols, true)) {
+            $this->pdo->exec('ALTER TABLE psb_minat ADD COLUMN dokumen TEXT NULL AFTER catatan');
+        }
     }
 
-    /** @param array{nama_wali:string,no_wa:string,nama_santri:string,umur:int,alamat:string,jenjang:string,catatan:?string} $data */
+    /** @param array{nama_wali:string,no_wa:string,nama_santri:string,umur:?int,alamat:string,jenjang:string,catatan:?string,dokumen?:?string} $data */
     public function savePsbMinat(array $data): int
     {
         $this->ensurePsbTables();
         $this->pdo->prepare('
-            INSERT INTO psb_minat (nama_wali, no_wa, nama_santri, umur, alamat, jenjang, catatan)
-            VALUES (:nama_wali, :no_wa, :nama_santri, :umur, :alamat, :jenjang, :catatan)
-        ')->execute($data);
+            INSERT INTO psb_minat (nama_wali, no_wa, nama_santri, umur, alamat, jenjang, catatan, dokumen)
+            VALUES (:nama_wali, :no_wa, :nama_santri, :umur, :alamat, :jenjang, :catatan, :dokumen)
+        ')->execute([
+            'nama_wali' => $data['nama_wali'],
+            'no_wa' => $data['no_wa'],
+            'nama_santri' => $data['nama_santri'],
+            'umur' => $data['umur'],
+            'alamat' => $data['alamat'],
+            'jenjang' => $data['jenjang'],
+            'catatan' => $data['catatan'],
+            'dokumen' => $data['dokumen'] ?? null,
+        ]);
         return (int) $this->pdo->lastInsertId();
+    }
+
+    public function updatePsbMinatDokumen(int $id, ?string $dokumen): void
+    {
+        $this->ensurePsbTables();
+        $this->pdo->prepare('UPDATE psb_minat SET dokumen = ? WHERE id = ?')->execute([$dokumen, $id]);
     }
 
     /** @return array<string, mixed>|null */
@@ -376,6 +394,8 @@ class ContentRepository
     public function deletePsbMinat(int $id): void
     {
         $this->ensurePsbTables();
+        $row = $this->getPsbMinat($id);
+        psb_formulir_delete_saved_docs($id, isset($row['dokumen']) ? (string) $row['dokumen'] : null);
         $this->pdo->prepare('DELETE FROM psb_minat WHERE id = ?')->execute([$id]);
     }
 

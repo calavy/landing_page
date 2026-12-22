@@ -113,7 +113,7 @@ function upload_error_message(int $code): string
 
 function detect_image_mime(string $tmpPath, string $originalName): ?string
 {
-    $allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    $allowed = ['image/jpeg', 'image/png', 'image/webp'];
     $mime = null;
 
     if (function_exists('finfo_open')) {
@@ -138,7 +138,6 @@ function detect_image_mime(string $tmpPath, string $originalName): ?string
         'jpeg' => 'image/jpeg',
         'png' => 'image/png',
         'webp' => 'image/webp',
-        'gif' => 'image/gif',
     ];
 
     return $byExt[$ext] ?? null;
@@ -155,9 +154,14 @@ function handle_upload(string $field, string $subdir = 'images', ?string $oldFil
         throw new RuntimeException(upload_error_message($error));
     }
 
+    $size = (int) ($_FILES[$field]['size'] ?? 0);
+    if ($size <= 0 || $size > 2 * 1024 * 1024) {
+        throw new RuntimeException('Ukuran gambar maksimal 2 MB.');
+    }
+
     $mime = detect_image_mime($_FILES[$field]['tmp_name'], $_FILES[$field]['name']);
     if ($mime === null) {
-        throw new RuntimeException('Format gambar tidak didukung (JPG, PNG, WEBP, GIF).');
+        throw new RuntimeException('Format gambar tidak didukung. Gunakan JPG, PNG, atau WEBP.');
     }
 
     $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . $subdir;
@@ -173,7 +177,6 @@ function handle_upload(string $field, string $subdir = 'images', ?string $oldFil
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
         'image/webp' => 'webp',
-        'image/gif' => 'gif',
         default => 'jpg',
     };
     $filename = uniqid('img_', true) . '.' . $ext;
@@ -183,6 +186,8 @@ function handle_upload(string $field, string $subdir = 'images', ?string $oldFil
         throw new RuntimeException('Tidak dapat menyimpan file ke uploads/' . $subdir . '.');
     }
 
+    compress_uploaded_image($target, $mime);
+
     if ($oldFile && !preg_match('#^https?://#i', $oldFile) && !str_starts_with($oldFile, 'assets/')) {
         $oldPath = UPLOAD_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($oldFile, '/'));
         if (is_file($oldPath)) {
@@ -191,6 +196,50 @@ function handle_upload(string $field, string $subdir = 'images', ?string $oldFil
     }
 
     return $subdir . '/' . $filename;
+}
+
+function compress_uploaded_image(string $path, string $mime): void
+{
+    if (!is_file($path) || !function_exists('imagecreatetruecolor')) {
+        return;
+    }
+    $source = match ($mime) {
+        'image/jpeg' => @imagecreatefromjpeg($path),
+        'image/png' => @imagecreatefrompng($path),
+        'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+        default => false,
+    };
+    if ($source === false) {
+        return;
+    }
+    $width = imagesx($source);
+    $height = imagesy($source);
+    $max = 1920;
+    $scale = ($width > $max || $height > $max) ? min($max / $width, $max / $height) : 1;
+    $newW = max(1, (int) round($width * $scale));
+    $newH = max(1, (int) round($height * $scale));
+    $canvas = imagecreatetruecolor($newW, $newH);
+    if ($canvas === false) {
+        imagedestroy($source);
+        return;
+    }
+    if ($mime === 'image/png' || $mime === 'image/webp') {
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        $transparent = imagecolorallocatealpha($canvas, 0, 0, 0, 127);
+        if ($transparent !== false) {
+            imagefilledrectangle($canvas, 0, 0, $newW, $newH, $transparent);
+        }
+    }
+    imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newW, $newH, $width, $height);
+    match ($mime) {
+        'image/jpeg' => imagejpeg($canvas, $path, 82),
+        'image/png' => imagepng($canvas, $path, 6),
+        'image/webp' => function_exists('imagewebp') ? imagewebp($canvas, $path, 82) : false,
+        default => false,
+    };
+    imagedestroy($canvas);
+    imagedestroy($source);
 }
 
 function delete_upload(?string $relativePath): void

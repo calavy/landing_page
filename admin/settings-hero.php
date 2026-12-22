@@ -45,7 +45,7 @@ admin_header('Hero Section');
             </div>
             <div class="mb-3">
                 <label class="form-label">Atau Upload Gambar Background</label>
-                <input type="file" name="hero_bg_file" class="form-control" accept="image/*">
+                <input type="file" name="hero_bg_file" class="form-control" accept="image/jpeg,image/png,image/webp">
                 <?php if ($bgPreview): ?>
                 <img src="<?= e($bgPreview) ?>" class="preview-thumb mt-2" alt="Preview">
                 <?php endif; ?>

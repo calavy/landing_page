@@ -40,11 +40,11 @@ function statCounterValue(string $text): array
     return [0, $text];
 }
 
-$pageTitle = $siteName . ' | Pondok Pesantren Salafiyah';
+$judul = $siteName . ' | Pondok Pesantren Salafiyah';
+$pageTitle = $judul;
 $pageDescription = $siteName . ' — ' . (string) ($s['hero_tagline'] ?? '');
 $landingHome = true;
-require BASE_PATH . '/includes/landing_head.php';
-require BASE_PATH . '/includes/landing_nav.php';
+require BASE_PATH . '/includes/header-beranda.php';
 ?>
 
 <!-- ========== HERO ========== -->

@@ -71,7 +71,7 @@ admin_header('Galeri Foto');
                 <?php if ($edit): ?><input type="hidden" name="id" value="<?= (int) $edit['id'] ?>"><?php endif; ?>
                 <div class="mb-2"><label class="form-label">Judul Foto</label><input type="text" name="title" class="form-control" value="<?= e($edit['title'] ?? '') ?>" required></div>
                 <div class="mb-2"><label class="form-label">URL Gambar</label><input type="url" name="image_url" class="form-control" value="<?= ($edit && preg_match('#^https?://#', $edit['image_path'])) ? e($edit['image_path']) : '' ?>"></div>
-                <div class="mb-2"><label class="form-label">Upload</label><input type="file" name="image_file" class="form-control" accept="image/*"></div>
+                <div class="mb-2"><label class="form-label">Upload</label><input type="file" name="image_file" class="form-control" accept="image/jpeg,image/png,image/webp"></div>
                 <div class="mb-2"><label class="form-label">Urutan</label><input type="number" name="sort_order" class="form-control" value="<?= (int) ($edit['sort_order'] ?? 0) ?>"></div>
                 <div class="form-check mb-2"><input type="checkbox" name="is_active" id="a" <?= (!$edit || $edit['is_active']) ? 'checked' : '' ?>><label for="a">Aktif</label></div>
                 <button type="submit" class="btn btn-success btn-sm">Simpan</button>

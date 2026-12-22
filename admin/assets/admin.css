@@ -74,6 +74,7 @@ body.admin-body {
 }
 
 .psb-admin-preview {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(180px, 0.9fr);
     gap: 1rem;
@@ -84,6 +85,29 @@ body.admin-body {
     border-radius: 16px;
     color: #fff;
     overflow: hidden;
+}
+.psb-admin-preview-bg,
+.psb-admin-preview-shade {
+    position: absolute;
+    inset: 0;
+}
+.psb-admin-preview-bg {
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+}
+.psb-admin-preview-shade {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, #337048 92%, transparent),
+        color-mix(in srgb, #337048 60%, transparent)
+    );
+    pointer-events: none;
+}
+.psb-admin-preview-copy,
+.psb-admin-preview-stage {
+    position: relative;
+    z-index: 1;
 }
 .psb-admin-preview-copy {
     display: flex;
@@ -114,13 +138,15 @@ body.admin-body {
 .psb-admin-preview-stage img {
     position: absolute;
     left: 50%;
-    top: 100%;
-    transform: translate(-50%, -100%);
+    bottom: 0;
+    top: auto;
+    transform: translateX(-50%);
     width: auto;
-    height: auto;
+    height: 70%;
     max-width: 100%;
-    max-height: 88%;
+    max-height: 70%;
     object-fit: contain;
+    object-position: bottom center;
     display: block;
     pointer-events: none;
     user-select: none;
@@ -146,9 +172,111 @@ body.admin-body {
     border-radius: 10px;
     border: 1px solid #dee2e6;
 }
+.psb-admin-putri-thumb {
+    display: block;
+    width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    object-position: center bottom;
+    border-radius: 10px;
+    border: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+.psb-admin-biaya-group {
+    border: 1px solid #dee2e6;
+    border-left: 5px solid #1d4e89;
+    border-radius: 10px;
+    padding: 0.9rem 1rem 1rem;
+    margin-bottom: 0.9rem;
+    background: #fff;
+}
+.psb-admin-formulir-doc {
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 0.8rem 0.9rem;
+    margin-bottom: 0.7rem;
+    background: #fff;
+}
+.psb-admin-section-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+}
+.psb-admin-section > .card-body {
+    padding: 0;
+}
+.psb-admin-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.15rem;
+    flex-wrap: wrap;
+}
+.psb-admin-section-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex: 1 1 12rem;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    color: inherit;
+}
+.psb-admin-section-head > .d-flex {
+    flex: 0 0 auto;
+}
+.psb-admin-section-toggle h6,
+.psb-admin-section-toggle .psb-admin-section-title {
+    margin: 0;
+    font-weight: 600;
+}
+.psb-admin-section-toggle .bi {
+    color: #6c757d;
+    transition: transform 0.2s ease;
+}
+.psb-admin-section.is-open > .card-body > .psb-admin-section-head .psb-admin-section-toggle .bi,
+.psb-admin-subsection.is-open > .psb-admin-section-toggle .bi {
+    transform: rotate(180deg);
+}
+.psb-admin-section-body {
+    display: none;
+    padding: 0 1.15rem 1.15rem;
+}
+.psb-admin-section.is-open > .card-body > .psb-admin-section-body,
+.psb-admin-subsection.is-open > .psb-admin-section-body {
+    display: block;
+}
+.psb-admin-section-body.p-0-keep {
+    padding: 0;
+}
+.psb-admin-subsection {
+    border: 1px solid #e6eaef;
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+    background: #fbfcfd;
+}
+.psb-admin-subsection > .psb-admin-section-toggle {
+    padding: 0.75rem 0.9rem;
+}
+.psb-admin-subsection > .psb-admin-section-body {
+    padding: 0 0.9rem 0.9rem;
+}
 
 @media (max-width: 700px) {
     .psb-admin-preview { grid-template-columns: 1fr; }
+    .psb-admin-section-head {
+        align-items: flex-start;
+    }
+    .psb-admin-section-head > .d-flex {
+        width: 100%;
+        justify-content: flex-start;
+    }
 }
 
 @media (max-width: 991px) {

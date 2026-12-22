@@ -15,4 +15,5 @@ INSERT IGNORE INTO site_settings (setting_key, setting_value) VALUES
 ('biaya_wustho', 'Rp 150.000'),
 ('biaya_ulya', 'Rp 150.000'),
 ('biaya_catatan', 'Nominal dapat berubah sesuai keputusan pondok. Konfirmasi ke panitia bila perlu.'),
-('biaya_rekening', '');
+('biaya_rekening', ''),
+('psb_biaya_groups', '');

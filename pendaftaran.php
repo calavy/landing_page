@@ -8,10 +8,9 @@ if (!file_exists(BASE_PATH . '/config/database.php')) {
 }
 
 require_once BASE_PATH . '/includes/bootstrap.php';
-require_once BASE_PATH . '/includes/penerimaan_layout.php';
 
 try {
-    $s = content()->getSettings();
+    $s = psb_apply_whatsapp_settings(content()->getSettings());
     $galleryPenerimaan = content()->getGalleryPenerimaan();
 } catch (Throwable $e) {
     die('Database belum terpasang. <a href="install.php">Klik di sini untuk instalasi</a>.');
@@ -27,6 +26,48 @@ $misiText = trim((string) ($s['misi_text'] ?? ''));
 if ($misiText === '') {
     $misiText = 'Mendidik santri yang tafaqquh fiddin, berakhlakul karimah, mandiri, dan melek teknologi melalui kurikulum diniyah, tahfidz, dan pembiasaan adab pesantren.';
 }
+
+$psbGaleriSlide = [
+    ['src' => 'images/ngaji.jpg', 'alt' => 'Kegiatan ngaji'],
+    ['src' => 'images/kelas.jpg', 'alt' => 'Kegiatan kelas'],
+    ['src' => 'images/lab.jpg', 'alt' => 'Lab komputer'],
+    ['src' => 'images/asrama.jpg', 'alt' => 'Asrama santri'],
+    ['src' => 'images/acara.jpg', 'alt' => 'Acara pondok'],
+];
+foreach ($galleryPenerimaan as $g) {
+    $src = asset_url((string) ($g['image_path'] ?? ''));
+    if ($src === '') {
+        continue;
+    }
+    $psbGaleriSlide[] = [
+        'src' => $src,
+        'alt' => trim((string) ($g['title'] ?? '')) !== '' ? (string) $g['title'] : 'Foto galeri',
+    ];
+}
+
+$psbEkstraChip = static function (string $item): array {
+    $plain = trim($item);
+    $detail = '';
+    if (preg_match('/^(.*?)\s*\((.+)\)\s*$/u', $plain, $m)) {
+        $plain = trim((string) $m[1]);
+        $detail = trim((string) $m[2]);
+    }
+    $keySource = $detail !== '' ? $plain : trim($item);
+    $key = function_exists('mb_strtolower') ? mb_strtolower($keySource) : strtolower($keySource);
+    if (str_starts_with($key, 'khithobah')) {
+        return [
+            'label' => 'Khithobah & latihan MC',
+            'detail' => $detail !== '' ? $detail : 'Latihan MC, Qiro\'ah, Ro\'is Tahlil, Sambutan-Sambutan, da\'i',
+        ];
+    }
+    if (str_starts_with($key, 'kemasyarakatan') || str_starts_with($key, 'praktik kemasyarakatan')) {
+        return [
+            'label' => 'Praktik kemasyarakatan',
+            'detail' => $detail !== '' ? $detail : 'Mulai dari praktik walimatul hamli sampai Talqin Mayit',
+        ];
+    }
+    return ['label' => trim($item), 'detail' => ''];
+};
 
 $psbSaranaIcon = static function (string $item): string {
     $t = function_exists('mb_strtolower') ? mb_strtolower($item) : strtolower($item);
@@ -49,7 +90,8 @@ $psbSaranaIcon = static function (string $item): string {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8"/></svg>';
 };
 
-penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
+$judul = 'Penerimaan Santri Baru';
+require BASE_PATH . '/includes/header-psb.php';
 ?>
 <script>document.documentElement.classList.add('psb-js');</script>
 <section class="psb-section psb-reveal" id="keunggulan">
@@ -71,14 +113,12 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
 </section>
 
 <section class="psb-section psb-reveal" id="galeri-kegiatan">
-    <h1>Galeri Kegiatan</h1>
+    <h1 id="galeri">Galeri Kegiatan</h1>
     <div class="psb-kegiatan">
         <div class="psb-kegiatan-track">
-            <img src="images/ngaji.jpg" alt="Kegiatan ngaji" width="300" height="225">
-            <img src="images/kelas.jpg" alt="Kegiatan kelas" width="300" height="225">
-            <img src="images/lab.jpg" alt="Lab komputer" width="300" height="225">
-            <img src="images/asrama.jpg" alt="Asrama santri" width="300" height="225">
-            <img src="images/acara.jpg" alt="Acara pondok" width="300" height="225">
+            <?php foreach ($psbGaleriSlide as $slide): ?>
+            <img src="<?= e($slide['src']) ?>" alt="<?= e($slide['alt']) ?>" width="300" height="280">
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
@@ -86,19 +126,19 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
 <section class="psb-section psb-reveal" id="alur">
     <h1>Alur pendaftaran</h1>
     <div class="psb-steps">
-        <article class="psb-step">
+        <article class="psb-step psb-card">
             <span class="psb-step-num">01</span>
             <h2><a href="formulir.php">Isi formulir</a></h2>
         </article>
-        <article class="psb-step">
+        <article class="psb-step psb-card">
             <span class="psb-step-num">02</span>
             <h2>Kirim berkas</h2>
         </article>
-        <article class="psb-step">
+        <article class="psb-step psb-card">
             <span class="psb-step-num">03</span>
             <h2>Tes dan wawancara</h2>
         </article>
-        <article class="psb-step">
+        <article class="psb-step psb-card">
             <span class="psb-step-num">04</span>
             <h2>Daftar ulang</h2>
         </article>
@@ -111,9 +151,10 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
         <p>Isi formulir pendaftaran secara online atau hubungi panitia lewat WhatsApp.</p>
     </div>
     <div class="psb-cta-banner-actions">
-        <a class="psb-btn psb-btn-navy" href="formulir.php">Isi Formulir</a>
+        <a class="psb-btn psb-btn-gold" href="formulir.php">Isi Formulir</a>
+        <a class="psb-btn psb-btn-green" href="biaya.php"><?= e(psb_val($s, 'psb_cta_biaya_btn')) ?></a>
         <?php if (!empty($s['footer_whatsapp'])): ?>
-        <a class="psb-btn psb-btn-navy" href="<?= e($s['footer_whatsapp']) ?>" target="_blank" rel="noopener">Chat WhatsApp <?= e($s['footer_phone'] ?? '') ?></a>
+        <a class="psb-btn psb-btn-green" href="<?= e($s['footer_whatsapp']) ?>" target="_blank" rel="noopener">Chat WhatsApp <?= e($s['footer_phone'] ?? '') ?></a>
         <?php endif; ?>
     </div>
 </section>
@@ -121,27 +162,39 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
 <section class="psb-section psb-reveal">
 <p class="psb-kicker" id="program"><?= e(psb_val($s, 'psb_program_kicker')) ?></p>
 <h1><?= e(psb_val($s, 'psb_program_title')) ?></h1>
-<div class="psb-grid-2">
+<div class="psb-grid-2 psb-grid-program">
     <div class="psb-card">
-        <h2><?= e(psb_val($s, 'psb_kajian_title')) ?></h2>
+        <h2><?= e(preg_replace('/^\d+\.\s*/u', '', psb_val($s, 'psb_kajian_title')) ?? psb_val($s, 'psb_kajian_title')) ?></h2>
         <ul class="psb-chips">
             <?php foreach (psb_lines($s, 'psb_kajian_items') as $item): ?>
             <li><?= e($item) ?></li>
             <?php endforeach; ?>
         </ul>
     </div>
-    <div class="psb-card">
-        <h2><?= e(psb_val($s, 'psb_ekstra_title')) ?></h2>
-        <ul class="psb-chips">
-            <?php foreach (psb_lines($s, 'psb_ekstra_items') as $item): ?>
-            <li><?= e($item) ?></li>
-            <?php endforeach; ?>
-        </ul>
+    <div>
+        <div class="psb-card">
+            <h2><?= e(preg_replace('/^\d+\.\s*/u', '', psb_val($s, 'psb_ekstra_title')) ?? psb_val($s, 'psb_ekstra_title')) ?></h2>
+            <ul class="psb-chips">
+                <?php
+                $ekstraDetails = [];
+                foreach (psb_lines($s, 'psb_ekstra_items') as $item):
+                    $chip = $psbEkstraChip($item);
+                    if ($chip['detail'] !== '') {
+                        $ekstraDetails[] = $chip['label'] . ': ' . $chip['detail'];
+                    }
+                ?>
+                <li><?= e($chip['label']) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+        <?php if ($ekstraDetails !== []): ?>
+        <p class="psb-program-detail"><?= nl2br(e(implode("\n", $ekstraDetails))) ?></p>
+        <?php endif; ?>
     </div>
 </div>
 </section>
 
-<section class="psb-section psb-reveal">
+<section class="psb-section psb-section-sarana psb-reveal">
 <p class="psb-kicker" id="fasilitas"><?= e(psb_val($s, 'psb_sarana_kicker')) ?></p>
 <h1><?= e(psb_val($s, 'psb_sarana_title')) ?></h1>
 <div class="psb-sarana-grid">
@@ -152,26 +205,6 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
     </article>
     <?php endforeach; ?>
 </div>
-</section>
-
-<section class="psb-section psb-reveal">
-<p class="psb-kicker" id="galeri"><?= e(psb_val($s, 'psb_galeri_kicker')) ?></p>
-<h1><?= e(psb_val($s, 'psb_galeri_title')) ?></h1>
-<p><?= e(psb_val($s, 'psb_galeri_lead')) ?></p>
-<?php if (!empty($galleryPenerimaan)): ?>
-<div class="psb-galeri">
-    <?php foreach ($galleryPenerimaan as $g): ?>
-    <figure>
-        <img src="<?= e(asset_url($g['image_path'])) ?>" alt="<?= e($g['title']) ?>" loading="lazy">
-        <figcaption><?= e($g['title']) ?></figcaption>
-    </figure>
-    <?php endforeach; ?>
-</div>
-<?php else: ?>
-<div class="psb-card">
-    <p><?= e(psb_val($s, 'psb_galeri_empty')) ?></p>
-</div>
-<?php endif; ?>
 </section>
 
 <section class="psb-section psb-reveal">
@@ -189,37 +222,6 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
 </div>
 </section>
 
-<section class="psb-section psb-reveal">
-<p class="psb-kicker" id="kontak"><?= e(psb_val($s, 'psb_kontak_kicker')) ?></p>
-<h1><?= e(psb_val($s, 'psb_kontak_title')) ?></h1>
-<div class="psb-card">
-    <p><?= e($s['footer_address'] ?? '') ?></p>
-    <p>
-        <a href="tel:<?= e(preg_replace('/\s+/', '', $s['footer_phone'] ?? '')) ?>"><?= e($s['footer_phone'] ?? '') ?></a><br>
-        <a href="mailto:<?= e($s['footer_email'] ?? '') ?>"><?= e($s['footer_email'] ?? '') ?></a><br>
-        <a href="biaya.php"><?= e(psb_val($s, 'psb_cta_biaya_btn')) ?></a>
-    </p>
-    <div class="psb-sosial">
-        <?php if (!empty($s['footer_whatsapp'])): ?>
-        <a href="<?= e($s['footer_whatsapp']) ?>" target="_blank" rel="noopener" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
-        <?php endif; ?>
-        <?php if (!empty($s['footer_facebook'])): ?>
-        <a href="<?= e($s['footer_facebook']) ?>" target="_blank" rel="noopener" title="Facebook"><i class="bi bi-facebook"></i></a>
-        <?php endif; ?>
-        <?php if (!empty($s['footer_instagram'])): ?>
-        <a href="<?= e($s['footer_instagram']) ?>" target="_blank" rel="noopener" title="Instagram"><i class="bi bi-instagram"></i></a>
-        <?php endif; ?>
-        <?php if (!empty($s['footer_youtube'])): ?>
-        <a href="<?= e($s['footer_youtube']) ?>" target="_blank" rel="noopener" title="YouTube"><i class="bi bi-youtube"></i></a>
-        <?php endif; ?>
-    </div>
-</div>
-</section>
-<?php if (!empty($s['footer_whatsapp'])): ?>
-<a class="psb-wa-float" href="<?= e($s['footer_whatsapp']) ?>" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 3.1A8.9 8.9 0 0 0 3.2 12c0 1.57.41 3.1 1.2 4.45L3 21l4.7-1.23A8.9 8.9 0 0 0 12.04 21 8.9 8.9 0 0 0 21 12.05 8.9 8.9 0 0 0 12.04 3.1Zm5.17 12.64c-.22.62-1.28 1.18-1.78 1.22-.46.04-.82.2-2.76-.58-2.34-.94-3.84-3.3-3.96-3.45-.11-.16-1-1.33-1-2.54s.63-1.8.86-2.05c.22-.24.48-.3.64-.3h.46c.15 0 .35-.06.54.41.22.54.74 1.86.8 2 .07.14.11.3.02.48-.09.18-.13.3-.26.46-.13.16-.27.35-.39.47-.13.13-.26.27-.11.52.15.24.66 1.09 1.42 1.76 1 .88 1.82 1.16 2.08 1.29.26.13.41.11.56-.07.16-.18.66-.77.84-1.03.18-.26.35-.22.59-.13.24.09 1.52.72 1.78.85.26.13.43.2.5.3.06.11.06.64-.16 1.26Z"/></svg>
-</a>
-<?php endif; ?>
 <script>
 (function () {
     var items = document.querySelectorAll('.psb-reveal');
@@ -241,8 +243,7 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
 (function () {
     var visual = document.querySelector('[data-hero-rotate]');
     if (!visual) return;
-    var photos = visual.querySelectorAll('img[data-hero-label]');
-    var caption = visual.querySelector('[data-hero-caption]');
+    var photos = visual.querySelectorAll('img');
     if (photos.length < 2) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var index = 0;
@@ -250,9 +251,24 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
         photos[index].classList.remove('is-active');
         index = (index + 1) % photos.length;
         photos[index].classList.add('is-active');
-        if (caption) caption.textContent = photos[index].getAttribute('data-hero-label') || '';
     }, 5000);
+})();
+(function () {
+    var root = document.querySelector('[data-hero-bg]');
+    if (!root) return;
+    var slides = root.querySelectorAll('img');
+    if (slides.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var index = 0;
+    var wait = parseInt(root.getAttribute('data-hero-interval') || '6000', 10);
+    if (!wait || wait < 4000) wait = 4000;
+    if (wait > 10000) wait = 10000;
+    setInterval(function () {
+        slides[index].classList.remove('is-active');
+        index = (index + 1) % slides.length;
+        slides[index].classList.add('is-active');
+    }, wait);
 })();
 </script>
 <?php
-penerimaan_tutup();
+require BASE_PATH . '/includes/footer.php';

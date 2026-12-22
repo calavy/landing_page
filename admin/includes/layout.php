@@ -24,6 +24,8 @@ $menu = [
     ['file' => 'settings-sections', 'label' => 'Judul Section', 'icon' => 'bi-type'],
     ['file' => 'settings-footer', 'label' => 'Footer & Kontak', 'icon' => 'bi-geo-alt'],
     ['file' => 'settings-psb', 'label' => 'Penerimaan Santri Baru', 'icon' => 'bi-person-plus'],
+    ['file' => 'hero', 'label' => 'Hero PSB', 'icon' => 'bi-images'],
+    ['file' => 'warna-tema', 'label' => 'Warna Tema', 'icon' => 'bi-palette'],
     ['file' => 'psb-pendaftar', 'label' => 'Data Santri PSB', 'icon' => 'bi-people'],
     ['file' => 'footer-links', 'label' => 'Link Akses Sistem', 'icon' => 'bi-link-45deg'],
     ['file' => 'change-password', 'label' => 'Ganti Password', 'icon' => 'bi-shield-lock'],
