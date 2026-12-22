@@ -35,8 +35,19 @@ if (!$notFound) {
 $canonicalPath = $notFound ? public_url('twibbon/') : public_url('twibbon/' . $campaign['slug']);
 $canonicalUrl = $scheme . '://' . $host . $canonicalPath;
 $ogImage = '';
+$frameUrls = [];
 if (!$notFound) {
-    $frameUrl = twibbon_frame_url($campaign['frame_path'] ?? '');
+    $frames = $campaign['frames'] ?? [];
+    if (!$frames && !empty($campaign['frame_path'])) {
+        $frames = [['frame_path' => $campaign['frame_path']]];
+    }
+    foreach ($frames as $frame) {
+        $url = twibbon_frame_url($frame['frame_path'] ?? '');
+        if ($url !== '') {
+            $frameUrls[] = $url;
+        }
+    }
+    $frameUrl = $frameUrls[0] ?? twibbon_frame_url($campaign['frame_path'] ?? '');
     $ogImage = preg_match('#^https?://#i', $frameUrl) ? $frameUrl : ($scheme . '://' . $host . $frameUrl);
 }
 $caption = $notFound ? '' : trim((string) ($campaign['caption_template'] ?? ''));
@@ -137,6 +148,32 @@ $waUrl = 'https://wa.me/?text=' . rawurlencode($waText);
             text-align: center;
             font-size: 0.75rem;
             color: var(--muted);
+        }
+        .theme-picker {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 16px 0;
+        }
+        .theme-picker button {
+            flex: 0 0 auto;
+            width: 64px;
+            height: 64px;
+            padding: 4px;
+            border: 2px solid var(--line);
+            border-radius: 12px;
+            background: #f7faf8;
+            cursor: pointer;
+        }
+        .theme-picker button.is-on {
+            border-color: var(--accent);
+        }
+        .theme-picker img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
         }
         .controls {
             padding: 12px 16px 24px;
@@ -261,6 +298,15 @@ $waUrl = 'https://wa.me/?text=' . rawurlencode($waText);
             </div>
             <p class="hint">Geser foto dengan jari, lalu atur zoom.</p>
         </div>
+        <?php if (count($frameUrls) > 1): ?>
+        <div class="theme-picker" id="theme-picker" role="listbox" aria-label="Pilih tema twibbon">
+            <?php foreach ($frameUrls as $i => $url): ?>
+            <button type="button" class="<?= $i === 0 ? 'is-on' : '' ?>" data-index="<?= (int) $i ?>" aria-label="Tema <?= (int) $i + 1 ?>">
+                <img src="<?= e($url) ?>" alt="">
+            </button>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
 
         <div class="controls">
             <input class="sr-only" type="file" id="photo-input" accept="image/*">
@@ -300,8 +346,10 @@ $waUrl = 'https://wa.me/?text=' . rawurlencode($waText);
         var captionBox = document.getElementById('caption-box');
         var btnCopyCaption = document.getElementById('btn-copy-caption');
         var toast = document.getElementById('toast');
-        var frameSrc = <?= json_encode($ogImage !== '' ? twibbon_frame_url($campaign['frame_path'] ?? '') : '', JSON_UNESCAPED_SLASHES) ?>;
-        var downloadName = <?= json_encode('twibbon-' . $campaign['slug'] . '.png') ?>;
+        var frameList = <?= json_encode(array_values($frameUrls), JSON_UNESCAPED_SLASHES) ?>;
+        var frameIndex = 0;
+        var slugName = <?= json_encode((string) $campaign['slug']) ?>;
+        var downloadName = 'twibbon-' + slugName + '.png';
 
         var frameImg = new Image();
         var photoImg = null;
@@ -313,11 +361,39 @@ $waUrl = 'https://wa.me/?text=' . rawurlencode($waText);
         var lastY = 0;
         var frameReady = false;
 
-        frameImg.onload = function () {
-            frameReady = true;
-            draw();
-        };
-        frameImg.src = frameSrc;
+        function downloadNameFor(index) {
+            return frameList.length > 1
+                ? ('twibbon-' + slugName + '-' + (index + 1) + '.png')
+                : ('twibbon-' + slugName + '.png');
+        }
+
+        function loadFrame(index) {
+            frameIndex = index;
+            frameReady = false;
+            downloadName = downloadNameFor(index);
+            frameImg = new Image();
+            frameImg.onload = function () {
+                frameReady = true;
+                draw();
+            };
+            frameImg.src = frameList[index] || '';
+            var picker = document.getElementById('theme-picker');
+            if (picker) {
+                picker.querySelectorAll('button').forEach(function (btn) {
+                    btn.classList.toggle('is-on', Number(btn.getAttribute('data-index')) === index);
+                });
+            }
+        }
+
+        loadFrame(0);
+        var themePicker = document.getElementById('theme-picker');
+        if (themePicker) {
+            themePicker.querySelectorAll('button[data-index]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    loadFrame(Number(btn.getAttribute('data-index')) || 0);
+                });
+            });
+        }
 
         function showToast(msg) {
             toast.textContent = msg;

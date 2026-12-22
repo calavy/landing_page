@@ -14,8 +14,29 @@ if (isset($_GET['toggle']) && verify_csrf($_GET['token'] ?? '')) {
     redirect('twibbon.php');
 }
 
+if (isset($_GET['hapus_tema']) && verify_csrf($_GET['token'] ?? '')) {
+    try {
+        content()->deleteTwibbonFrame((int) $_GET['hapus_tema']);
+        flash('success', 'Tema twibbon dihapus.');
+    } catch (Throwable $e) {
+        flash('error', $e->getMessage());
+    }
+    redirect('twibbon.php');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ?? '')) {
     try {
+        if (isset($_POST['tambah_tema'])) {
+            $campaignId = (int) ($_POST['campaign_id'] ?? 0);
+            if ($campaignId < 1 || !content()->getTwibbonById($campaignId)) {
+                throw new RuntimeException('Kampanye tidak ditemukan.');
+            }
+            $paths = handle_twibbon_frame_uploads('frame_file');
+            content()->addTwibbonFrames($campaignId, $paths);
+            flash('success', 'Tema baru ditambahkan.');
+            redirect('twibbon.php');
+        }
+
         $title = trim($_POST['title'] ?? '');
         if ($title === '') {
             throw new RuntimeException('Judul kampanye wajib diisi.');
@@ -30,16 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
             throw new RuntimeException('Link custom sudah dipakai. Pilih slug lain.');
         }
 
-        $framePath = handle_twibbon_frame_upload('frame_file');
-
-        content()->saveTwibbonCampaign([
+        $framePaths = handle_twibbon_frame_uploads('frame_file');
+        $campaignId = content()->saveTwibbonCampaign([
             'slug' => $slug,
             'title' => $title,
             'description' => trim($_POST['description'] ?? '') ?: null,
-            'frame_path' => $framePath,
+            'frame_path' => $framePaths[0],
             'caption_template' => trim($_POST['caption_template'] ?? '') ?: null,
             'is_active' => isset($_POST['is_active']) ? 1 : 0,
         ]);
+        content()->addTwibbonFrames($campaignId, $framePaths);
         flash('success', 'Kampanye twibbon disimpan.');
         redirect('twibbon.php');
     } catch (Throwable $e) {
@@ -78,8 +99,8 @@ admin_header('Twibbon');
                 </div>
                 <div class="mb-2">
                     <label class="form-label">Frame PNG transparan</label>
-                    <input type="file" name="frame_file" class="form-control" accept="image/png" required>
-                    <div class="form-text">Wajib PNG. Disarankan ukuran 1080×1080 px dengan latar transparan.</div>
+                    <input type="file" name="frame_file[]" class="form-control" accept="image/png" multiple required>
+                    <div class="form-text">Bisa pilih lebih dari satu PNG. Disarankan ukuran 1080×1080 px dengan latar transparan.</div>
                 </div>
                 <div class="form-check mb-3">
                     <input type="checkbox" name="is_active" id="twibbon-active" checked>
@@ -105,27 +126,54 @@ admin_header('Twibbon');
         <?php
             $publicPath = public_url('twibbon/' . $item['slug']);
             $publicAbs = $scheme . '://' . $host . $publicPath;
+            $frames = $item['frames'] ?? [];
+            if (!$frames && !empty($item['frame_path'])) {
+                $frames = [['id' => 0, 'frame_path' => $item['frame_path']]];
+            }
         ?>
-        <div class="card card-admin mb-2"><div class="card-body d-flex gap-3 align-items-start">
-            <img src="<?= e(twibbon_frame_url($item['frame_path'] ?? '')) ?>" class="preview-thumb" alt="" style="width:72px;height:72px;object-fit:contain;background:#f4f6f8;border-radius:8px;">
-            <div class="flex-grow-1">
-                <span class="badge <?= !empty($item['is_active']) ? 'bg-success' : 'bg-secondary' ?>">
-                    <?= !empty($item['is_active']) ? 'Aktif' : 'Nonaktif' ?>
-                </span>
-                <strong class="d-block"><?= e($item['title']) ?></strong>
-                <small class="text-muted d-block">/twibbon/<?= e($item['slug']) ?></small>
-                <?php if (!empty($item['description'])): ?>
-                <small class="text-muted"><?= e($item['description']) ?></small>
-                <?php endif; ?>
+        <div class="card card-admin mb-2"><div class="card-body">
+            <div class="d-flex gap-3 align-items-start">
+                <img src="<?= e(twibbon_frame_url($frames[0]['frame_path'] ?? ($item['frame_path'] ?? ''))) ?>" class="preview-thumb" alt="" style="width:72px;height:72px;object-fit:contain;background:#f4f6f8;border-radius:8px;">
+                <div class="flex-grow-1">
+                    <span class="badge <?= !empty($item['is_active']) ? 'bg-success' : 'bg-secondary' ?>">
+                        <?= !empty($item['is_active']) ? 'Aktif' : 'Nonaktif' ?>
+                    </span>
+                    <strong class="d-block"><?= e($item['title']) ?></strong>
+                    <small class="text-muted d-block">/twibbon/<?= e($item['slug']) ?></small>
+                    <small class="text-muted d-block"><?= count($frames) ?> tema</small>
+                    <?php if (!empty($item['description'])): ?>
+                    <small class="text-muted"><?= e($item['description']) ?></small>
+                    <?php endif; ?>
+                </div>
+                <div class="d-flex flex-column gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-copy-link" data-link="<?= e($publicAbs) ?>">Salin Link</button>
+                    <a href="<?= e($publicPath) ?>" class="btn btn-sm btn-outline-primary" target="_blank">Buka</a>
+                    <a href="?toggle=<?= (int) $item['id'] ?>&token=<?= e(csrf_token()) ?>" class="btn btn-sm btn-outline-warning">
+                        <?= !empty($item['is_active']) ? 'Nonaktifkan' : 'Aktifkan' ?>
+                    </a>
+                    <a href="?delete=<?= (int) $item['id'] ?>&token=<?= e(csrf_token()) ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus kampanye ini beserta file frame?')">Hapus</a>
+                </div>
             </div>
-            <div class="d-flex flex-column gap-1">
-                <button type="button" class="btn btn-sm btn-outline-secondary btn-copy-link" data-link="<?= e($publicAbs) ?>">Salin Link</button>
-                <a href="<?= e($publicPath) ?>" class="btn btn-sm btn-outline-primary" target="_blank">Buka</a>
-                <a href="?toggle=<?= (int) $item['id'] ?>&token=<?= e(csrf_token()) ?>" class="btn btn-sm btn-outline-warning">
-                    <?= !empty($item['is_active']) ? 'Nonaktifkan' : 'Aktifkan' ?>
-                </a>
-                <a href="?delete=<?= (int) $item['id'] ?>&token=<?= e(csrf_token()) ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus kampanye ini beserta file frame?')">Hapus</a>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <?php foreach ($frames as $index => $frame): ?>
+                <div class="border rounded p-1 text-center" style="width:84px;background:#f8faf9;">
+                    <img src="<?= e(twibbon_frame_url($frame['frame_path'] ?? '')) ?>" alt="Tema <?= (int) $index + 1 ?>" style="width:72px;height:72px;object-fit:contain;">
+                    <div class="small text-muted">Tema <?= (int) $index + 1 ?></div>
+                    <?php if (!empty($frame['id']) && count($frames) > 1): ?>
+                    <a href="?hapus_tema=<?= (int) $frame['id'] ?>&token=<?= e(csrf_token()) ?>" class="small text-danger" onclick="return confirm('Hapus tema ini?')">Hapus</a>
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
             </div>
+            <form method="post" enctype="multipart/form-data" class="mt-3">
+                <?php csrf_field(); ?>
+                <input type="hidden" name="campaign_id" value="<?= (int) $item['id'] ?>">
+                <label class="form-label small mb-1">Tambah tema PNG</label>
+                <div class="d-flex gap-2">
+                    <input type="file" name="frame_file[]" class="form-control form-control-sm" accept="image/png" multiple required>
+                    <button type="submit" name="tambah_tema" value="1" class="btn btn-sm btn-outline-success">Tambah</button>
+                </div>
+            </form>
         </div></div>
         <?php endforeach; ?>
     </div>

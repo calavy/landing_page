@@ -231,17 +231,53 @@ function twibbon_frame_url(?string $path): string
 
 function handle_twibbon_frame_upload(string $field): string
 {
-    if (!has_file_upload($field)) {
-        throw new RuntimeException('File frame PNG wajib diunggah.');
+    $paths = handle_twibbon_frame_uploads($field);
+    return $paths[0];
+}
+
+/** @return list<array{name:string,tmp_name:string,error:int}> */
+function twibbon_uploaded_frame_files(string $field): array
+{
+    if (empty($_FILES[$field])) {
+        return [];
     }
 
-    $error = (int) ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE);
+    $file = $_FILES[$field];
+    if (!is_array($file['name'] ?? null)) {
+        if (!has_file_upload($field)) {
+            return [];
+        }
+        return [[
+            'name' => (string) $file['name'],
+            'tmp_name' => (string) $file['tmp_name'],
+            'error' => (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE),
+        ]];
+    }
+
+    $out = [];
+    foreach ($file['name'] as $i => $name) {
+        $error = (int) ($file['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+        if ((string) $name === '' || $error === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        $out[] = [
+            'name' => (string) $name,
+            'tmp_name' => (string) ($file['tmp_name'][$i] ?? ''),
+            'error' => $error,
+        ];
+    }
+    return $out;
+}
+
+function save_twibbon_frame_file(array $file): string
+{
+    $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
     if ($error !== UPLOAD_ERR_OK) {
         throw new RuntimeException(upload_error_message($error));
     }
 
-    $tmp = (string) $_FILES[$field]['tmp_name'];
-    $original = (string) $_FILES[$field]['name'];
+    $tmp = (string) ($file['tmp_name'] ?? '');
+    $original = (string) ($file['name'] ?? '');
     $mime = detect_image_mime($tmp, $original);
     $ext = strtolower(pathinfo($original, PATHINFO_EXTENSION));
 
@@ -271,6 +307,29 @@ function handle_twibbon_frame_upload(string $field): string
     }
 
     return 'twibbon/uploads/' . $filename;
+}
+
+/** @return list<string> */
+function handle_twibbon_frame_uploads(string $field): array
+{
+    $files = twibbon_uploaded_frame_files($field);
+    if (!$files) {
+        throw new RuntimeException('Minimal satu file frame PNG wajib diunggah.');
+    }
+
+    $saved = [];
+    try {
+        foreach ($files as $file) {
+            $saved[] = save_twibbon_frame_file($file);
+        }
+    } catch (Throwable $e) {
+        foreach ($saved as $path) {
+            delete_twibbon_frame($path);
+        }
+        throw $e;
+    }
+
+    return $saved;
 }
 
 function delete_twibbon_frame(?string $relativePath): void

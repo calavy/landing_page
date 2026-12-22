@@ -6,12 +6,6 @@ content()->ensurePsbTables();
 content()->ensureGalleryTypes();
 $s = content()->getSettings();
 
-if (isset($_GET['delete']) && verify_csrf($_GET['token'] ?? '')) {
-    content()->deletePsbMinat((int) $_GET['delete']);
-    flash('success', 'Data pendaftar dihapus.');
-    redirect('settings-psb.php');
-}
-
 if (isset($_GET['hapus_foto']) && verify_csrf($_GET['token'] ?? '')) {
     content()->deleteGallery((int) $_GET['hapus_foto']);
     flash('success', 'Foto galeri dihapus.');
@@ -30,16 +24,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
                     $bg = trim((string) $_POST['psb_hero_url']);
                 }
             }
+            $oldBanner = $s['psb_hero_bg_image'] ?? '';
+            if (isset($_POST['hapus_banner'])) {
+                $banner = '';
+            } else {
+                $banner = handle_upload('psb_banner_file', 'images', $oldBanner !== '' ? $oldBanner : null);
+                if (!empty($_POST['psb_banner_url'])) {
+                    $banner = trim((string) $_POST['psb_banner_url']);
+                }
+            }
+            $bgMode = (string) ($_POST['psb_hero_bg_mode'] ?? 'solid');
+            if (!in_array($bgMode, ['solid', 'gradient', 'photo'], true)) {
+                $bgMode = 'solid';
+            }
+            if ($bgMode === 'photo' && trim((string) $banner) === '') {
+                $bgMode = 'solid';
+            }
+            $navy = strtolower(trim((string) ($_POST['psb_color_navy'] ?? '')));
+            $gold = strtolower(trim((string) ($_POST['psb_color_gold'] ?? '')));
+            $cream = strtolower(trim((string) ($_POST['psb_color_cream'] ?? '')));
+            $gradFrom = strtolower(trim((string) ($_POST['psb_color_grad_from'] ?? '')));
+            $gradTo = strtolower(trim((string) ($_POST['psb_color_grad_to'] ?? '')));
+            $heroX = max(0, min(100, (int) ($_POST['psb_hero_x'] ?? 50)));
+            $heroY = max(0, min(100, (int) ($_POST['psb_hero_y'] ?? 100)));
             content()->saveSettings([
                 'psb_hero_image' => (string) ($bg ?? $oldImg),
-                'psb_hero_height' => (string) max(160, min(520, (int) ($_POST['psb_hero_height'] ?? 280))),
-                'psb_hero_overlay' => (string) max(0, min(80, (int) ($_POST['psb_hero_overlay'] ?? 50))),
-                'psb_hero_position' => in_array($_POST['psb_hero_position'] ?? '', ['top', 'center', 'bottom'], true)
-                    ? (string) $_POST['psb_hero_position'] : 'center',
+                'psb_hero_height' => (string) max(240, min(640, (int) ($_POST['psb_hero_height'] ?? 420))),
+                'psb_hero_scale' => (string) max(70, min(140, (int) ($_POST['psb_hero_scale'] ?? 100))),
+                'psb_hero_x' => (string) $heroX,
+                'psb_hero_y' => (string) $heroY,
+                'psb_hero_position' => $heroY <= 33 ? 'top' : ($heroY >= 67 ? 'bottom' : 'center'),
+                'psb_hero_align' => $heroX <= 33 ? 'left' : ($heroX >= 67 ? 'right' : 'center'),
                 'psb_hero_kicker' => trim((string) ($_POST['psb_hero_kicker'] ?? '')),
                 'psb_hero_title' => trim((string) ($_POST['psb_hero_title'] ?? '')),
                 'psb_hero_lead' => trim((string) ($_POST['psb_hero_lead'] ?? '')),
                 'psb_header_tag' => trim((string) ($_POST['psb_header_tag'] ?? '')),
+                'psb_color_navy' => preg_match('/^#[0-9a-f]{6}$/', $navy) ? $navy : psb_hex_color($s, 'psb_color_navy'),
+                'psb_color_gold' => preg_match('/^#[0-9a-f]{6}$/', $gold) ? $gold : psb_hex_color($s, 'psb_color_gold'),
+                'psb_color_cream' => preg_match('/^#[0-9a-f]{6}$/', $cream) ? $cream : psb_hex_color($s, 'psb_color_cream'),
+                'psb_hero_bg_mode' => $bgMode,
+                'psb_hero_bg_image' => (string) ($banner ?? $oldBanner),
+                'psb_hero_overlay' => (string) max(0, min(80, (int) ($_POST['psb_hero_overlay'] ?? 45))),
+                'psb_color_grad_from' => preg_match('/^#[0-9a-f]{6}$/', $gradFrom) ? $gradFrom : psb_hex_color($s, 'psb_color_grad_from'),
+                'psb_color_grad_to' => preg_match('/^#[0-9a-f]{6}$/', $gradTo) ? $gradTo : psb_hex_color($s, 'psb_color_grad_to'),
+                'psb_grad_angle' => (string) max(0, min(360, (int) ($_POST['psb_grad_angle'] ?? 160))),
             ]);
             flash('success', 'Tampilan bagian atas disimpan.');
         } catch (Throwable $e) {
@@ -125,9 +153,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
 }
 
 $s = content()->getSettings();
-$daftar = content()->listPsbMinat();
 $fotoPenerimaan = content()->allGallery('penerimaan');
 $heroPreview = asset_url($s['psb_hero_image'] ?? '');
+$bannerPreview = asset_url($s['psb_hero_bg_image'] ?? '');
 $visiEdit = trim((string) ($s['visi_text'] ?? ''));
 if ($visiEdit === '') {
     $visiEdit = trim((string) ($s['muassis_vision'] ?? ''));
@@ -168,38 +196,123 @@ admin_header('Penerimaan Santri Baru');
                     <textarea class="form-control" name="psb_hero_lead" rows="2"><?= e(psb_val($s, 'psb_hero_lead')) ?></textarea>
                 </div>
                 <div class="col-md-8">
-                    <label class="form-label">URL gambar latar</label>
+                    <label class="form-label">URL foto santri</label>
                     <input type="url" class="form-control" name="psb_hero_url" placeholder="https://..." value="<?= preg_match('#^https?://#', $s['psb_hero_image'] ?? '') ? e((string) $s['psb_hero_image']) : '' ?>">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Atau unggah gambar</label>
-                    <input type="file" class="form-control" name="psb_hero_file" accept="image/*">
+                    <label class="form-label">Atau unggah foto</label>
+                    <input type="file" class="form-control" name="psb_hero_file" accept="image/png,image/webp,image/jpeg,image/gif">
+                    <div class="form-text">PNG transparan tampil tanpa kotak latar.</div>
                 </div>
                 <?php if ($heroPreview): ?>
                 <div class="col-12">
-                    <img src="<?= e($heroPreview) ?>" class="preview-thumb" alt="Latar saat ini">
-                    <div class="form-check mt-2">
+                    <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="hapus_latar" value="1" id="hapus_latar">
-                        <label class="form-check-label" for="hapus_latar">Hapus gambar latar</label>
+                        <label class="form-check-label" for="hapus_latar">Hapus foto santri</label>
                     </div>
                 </div>
                 <?php endif; ?>
-                <div class="col-md-4">
-                    <label class="form-label">Tinggi banner (px)</label>
-                    <input type="number" class="form-control" name="psb_hero_height" min="160" max="520" value="<?= e((string) ($s['psb_hero_height'] ?? '280')) ?>">
+                <div class="col-md-3">
+                    <label class="form-label">Tinggi foto (px)</label>
+                    <input type="number" class="form-control" name="psb_hero_height" min="240" max="640" value="<?= e((string) psb_hero_height($s)) ?>">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Ukuran foto (%)</label>
+                    <input type="number" class="form-control" name="psb_hero_scale" min="70" max="140" value="<?= e((string) psb_hero_scale($s)) ?>">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Posisi horizontal (%)</label>
+                    <input type="range" class="form-range" name="psb_hero_x" min="0" max="100" value="<?= e((string) psb_hero_axis($s, 'x')) ?>" id="psbHeroX">
+                    <div class="form-text"><span id="psbHeroXVal"><?= e((string) psb_hero_axis($s, 'x')) ?></span>% · kiri ke kanan</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Posisi vertikal (%)</label>
+                    <input type="range" class="form-range" name="psb_hero_y" min="0" max="100" value="<?= e((string) psb_hero_axis($s, 'y')) ?>" id="psbHeroY">
+                    <div class="form-text"><span id="psbHeroYVal"><?= e((string) psb_hero_axis($s, 'y')) ?></span>% · atas ke bawah</div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm mt-1" id="psbHeroStickBottom">Pepet ke bawah</button>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Preview posisi foto</label>
+                    <div class="psb-admin-preview" id="psbAdminPreview" data-banner-src="<?= e($bannerPreview) ?>">
+                        <div class="psb-admin-preview-copy">
+                            <small>Penerimaan Santri Baru</small>
+                            <strong>Informasi pendaftaran</strong>
+                            <span>Geser foto di preview untuk mengubah posisi.</span>
+                        </div>
+                        <div class="psb-admin-preview-stage" id="psbPreviewStage">
+                            <?php if ($heroPreview): ?>
+                            <img src="<?= e($heroPreview) ?>" alt="Preview foto santri" id="psbPreviewImg" draggable="false">
+                            <?php else: ?>
+                            <div class="psb-admin-preview-empty">Belum ada foto</div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="form-text">Preview mengikuti tinggi, ukuran, posisi, dan warna. Simpan agar tampil di halaman.</div>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Gelap overlay (0–80)</label>
-                    <input type="number" class="form-control" name="psb_hero_overlay" min="0" max="80" value="<?= e((string) ($s['psb_hero_overlay'] ?? '50')) ?>">
+                    <label class="form-label">Warna utama</label>
+                    <input type="color" class="form-control form-control-color" name="psb_color_navy" value="<?= e(psb_hex_color($s, 'psb_color_navy')) ?>">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Posisi foto</label>
-                    <?php $pos = $s['psb_hero_position'] ?? 'center'; ?>
-                    <select class="form-select" name="psb_hero_position">
-                        <option value="top" <?= $pos === 'top' ? 'selected' : '' ?>>Atas</option>
-                        <option value="center" <?= $pos === 'center' ? 'selected' : '' ?>>Tengah</option>
-                        <option value="bottom" <?= $pos === 'bottom' ? 'selected' : '' ?>>Bawah</option>
+                    <label class="form-label">Warna aksen</label>
+                    <input type="color" class="form-control form-control-color" name="psb_color_gold" value="<?= e(psb_hex_color($s, 'psb_color_gold')) ?>">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Warna latar halaman</label>
+                    <input type="color" class="form-control form-control-color" name="psb_color_cream" value="<?= e(psb_hex_color($s, 'psb_color_cream')) ?>">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Latar hero</label>
+                    <?php $bgMode = psb_hero_bg_mode($s); ?>
+                    <select class="form-select" name="psb_hero_bg_mode" id="psbHeroBgMode">
+                        <option value="solid" <?= $bgMode === 'solid' ? 'selected' : '' ?>>Warna polos</option>
+                        <option value="gradient" <?= $bgMode === 'gradient' ? 'selected' : '' ?>>Gradient</option>
+                        <option value="photo" <?= $bgMode === 'photo' ? 'selected' : '' ?>>Foto</option>
                     </select>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">URL foto latar banner</label>
+                    <input type="url" class="form-control" name="psb_banner_url" placeholder="https://..." value="<?= preg_match('#^https?://#', $s['psb_hero_bg_image'] ?? '') ? e((string) $s['psb_hero_bg_image']) : '' ?>">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Atau unggah foto latar</label>
+                    <input type="file" class="form-control" name="psb_banner_file" id="psbBannerFile" accept="image/png,image/webp,image/jpeg,image/gif">
+                    <div class="form-text">Foto ini menjadi background banner.</div>
+                </div>
+                <?php if ($bannerPreview): ?>
+                <div class="col-md-6">
+                    <img src="<?= e($bannerPreview) ?>" alt="Preview latar banner" class="psb-admin-banner-thumb" id="psbBannerThumb">
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="hapus_banner" value="1" id="hapus_banner">
+                        <label class="form-check-label" for="hapus_banner">Hapus foto latar banner</label>
+                    </div>
+                </div>
+                <?php else: ?>
+                <img src="" alt="" class="psb-admin-banner-thumb d-none" id="psbBannerThumb">
+                <?php endif; ?>
+                <div class="col-md-6">
+                    <label class="form-label">Gelap overlay foto (%)</label>
+                    <input type="range" class="form-range" name="psb_hero_overlay" min="0" max="80" value="<?= e((string) psb_hero_overlay($s)) ?>" id="psbHeroOverlay">
+                    <div class="form-text"><span id="psbHeroOverlayVal"><?= e((string) psb_hero_overlay($s)) ?></span>% · agar teks tetap terbaca</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Warna gradient awal</label>
+                    <input type="color" class="form-control form-control-color" name="psb_color_grad_from" value="<?= e(psb_hex_color($s, 'psb_color_grad_from')) ?>">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Warna gradient akhir</label>
+                    <input type="color" class="form-control form-control-color" name="psb_color_grad_to" value="<?= e(psb_hex_color($s, 'psb_color_grad_to')) ?>">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Arah gradient (°)</label>
+                    <input type="range" class="form-range" name="psb_grad_angle" min="0" max="360" value="<?= e((string) psb_grad_angle($s)) ?>" id="psbGradAngle">
+                    <div class="form-text"><span id="psbGradAngleVal"><?= e((string) psb_grad_angle($s)) ?></span>°</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Preview gradient</label>
+                    <div class="psb-admin-grad-preview" id="psbGradPreview"></div>
                 </div>
             </div>
             <button class="btn btn-success mt-3" type="submit" name="simpan_tampilan" value="1">Simpan tampilan atas</button>
@@ -333,28 +446,126 @@ admin_header('Penerimaan Santri Baru');
     </div>
 </div>
 <div class="card card-admin">
-    <div class="card-body p-0">
-        <div class="p-3"><h6 class="mb-0">Data formulir masuk</h6></div>
-        <table class="table table-hover mb-0">
-            <thead><tr><th>Waktu</th><th>Wali</th><th>WA</th><th>Santri</th><th>Jenjang</th><th></th></tr></thead>
-            <tbody>
-            <?php if ($daftar === []): ?>
-            <tr><td colspan="6" class="text-muted p-3">Belum ada data.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($daftar as $row): ?>
-            <tr>
-                <td><?= e((string) $row['created_at']) ?></td>
-                <td><?= e((string) $row['nama_wali']) ?></td>
-                <td><?= e((string) $row['no_wa']) ?></td>
-                <td><?= e((string) $row['nama_santri']) ?><?php if (!empty($row['catatan'])): ?><br><small class="text-muted"><?= e((string) $row['catatan']) ?></small><?php endif; ?></td>
-                <td><?= e((string) $row['jenjang']) ?></td>
-                <td class="text-end">
-                    <a class="btn btn-sm btn-outline-danger" href="?delete=<?= (int) $row['id'] ?>&token=<?= e(csrf_token()) ?>" onclick="return confirm('Hapus data ini?')">Hapus</a>
-                </td>
-            </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+    <div class="card-body">
+        <h6 class="mb-2">Data santri yang sudah daftar</h6>
+        <p class="text-muted small mb-3">Lihat daftar pendaftar, umur, alamat, nama orang tua, dan pengaturan WhatsApp Fonnte.</p>
+        <a class="btn btn-outline-primary" href="psb-pendaftar.php">Buka Data Santri PSB</a>
     </div>
 </div>
+<script>
+(function () {
+    var form = document.querySelector('form[enctype="multipart/form-data"]');
+    var preview = document.getElementById('psbAdminPreview');
+    var stage = document.getElementById('psbPreviewStage');
+    var img = document.getElementById('psbPreviewImg');
+    var xInput = document.getElementById('psbHeroX');
+    var yInput = document.getElementById('psbHeroY');
+    var xVal = document.getElementById('psbHeroXVal');
+    var yVal = document.getElementById('psbHeroYVal');
+    var mode = document.getElementById('psbHeroBgMode');
+    var angle = document.getElementById('psbGradAngle');
+    var angleVal = document.getElementById('psbGradAngleVal');
+    var gradPreview = document.getElementById('psbGradPreview');
+    var overlay = document.getElementById('psbHeroOverlay');
+    var overlayVal = document.getElementById('psbHeroOverlayVal');
+    var bannerFile = document.getElementById('psbBannerFile');
+    var bannerThumb = document.getElementById('psbBannerThumb');
+    var bannerSrc = preview.getAttribute('data-banner-src') || '';
+    if (!form || !preview || !xInput || !yInput) return;
+
+    function val(name) {
+        var el = form.querySelector('[name="' + name + '"]');
+        return el ? el.value : '';
+    }
+    function heroBg() {
+        if (mode && mode.value === 'photo' && bannerSrc) {
+            var alpha = ((overlay ? parseInt(overlay.value, 10) : 45) / 100).toFixed(2);
+            return 'linear-gradient(rgba(8, 18, 36, ' + alpha + '), rgba(8, 18, 36, ' + alpha + ')), url("' + bannerSrc.replace(/"/g, '\\"') + '")';
+        }
+        if (mode && mode.value === 'gradient') {
+            return 'linear-gradient(' + (angle ? angle.value : '160') + 'deg, ' + val('psb_color_grad_from') + ', ' + val('psb_color_grad_to') + ')';
+        }
+        return val('psb_color_navy');
+    }
+    function displayHeight() {
+        var h = parseInt(val('psb_hero_height') || '420', 10);
+        var s = parseInt(val('psb_hero_scale') || '100', 10);
+        if (isNaN(h)) h = 420;
+        if (isNaN(s)) s = 100;
+        return Math.max(240, Math.min(640, Math.round(h * s / 100)));
+    }
+    function syncPreview() {
+        var bg = heroBg();
+        preview.style.background = bg;
+        preview.style.backgroundSize = (mode && mode.value === 'photo' && bannerSrc) ? 'cover' : 'auto';
+        preview.style.backgroundPosition = 'center';
+        if (gradPreview) gradPreview.style.background = 'linear-gradient(' + (angle ? angle.value : '160') + 'deg, ' + val('psb_color_grad_from') + ', ' + val('psb_color_grad_to') + ')';
+        if (overlayVal && overlay) overlayVal.textContent = overlay.value;
+        preview.style.height = Math.max(240, Math.round(displayHeight() * 0.62)) + 'px';
+        if (img) {
+            img.style.left = xInput.value + '%';
+            img.style.top = yInput.value + '%';
+            img.style.transform = 'translate(-' + xInput.value + '%, -' + yInput.value + '%)';
+        }
+        if (xVal) xVal.textContent = xInput.value;
+        if (yVal) yVal.textContent = yInput.value;
+        if (angleVal && angle) angleVal.textContent = angle.value;
+    }
+    function setFromPointer(ev) {
+        if (!stage) return;
+        var rect = stage.getBoundingClientRect();
+        var x = Math.round(((ev.clientX - rect.left) / rect.width) * 100);
+        var y = Math.round(((ev.clientY - rect.top) / rect.height) * 100);
+        xInput.value = String(Math.max(0, Math.min(100, x)));
+        yInput.value = String(Math.max(0, Math.min(100, y)));
+        syncPreview();
+    }
+    form.addEventListener('input', syncPreview);
+    form.addEventListener('change', syncPreview);
+    if (bannerFile) {
+        bannerFile.addEventListener('change', function () {
+            var file = bannerFile.files && bannerFile.files[0];
+            if (!file) return;
+            bannerSrc = URL.createObjectURL(file);
+            if (bannerThumb) {
+                bannerThumb.src = bannerSrc;
+                bannerThumb.classList.remove('d-none');
+            }
+            if (mode) mode.value = 'photo';
+            syncPreview();
+        });
+    }
+    var bannerUrl = form.querySelector('[name="psb_banner_url"]');
+    if (bannerUrl) {
+        bannerUrl.addEventListener('input', function () {
+            if (bannerUrl.value) {
+                bannerSrc = bannerUrl.value;
+                if (mode) mode.value = 'photo';
+            }
+            syncPreview();
+        });
+    }
+    var stickBottom = document.getElementById('psbHeroStickBottom');
+    if (stickBottom) {
+        stickBottom.addEventListener('click', function () {
+            yInput.value = '100';
+            syncPreview();
+        });
+    }
+    if (stage) {
+        var dragging = false;
+        stage.addEventListener('pointerdown', function (ev) {
+            dragging = true;
+            stage.setPointerCapture(ev.pointerId);
+            setFromPointer(ev);
+        });
+        stage.addEventListener('pointermove', function (ev) {
+            if (dragging) setFromPointer(ev);
+        });
+        stage.addEventListener('pointerup', function () { dragging = false; });
+        stage.addEventListener('pointercancel', function () { dragging = false; });
+    }
+    syncPreview();
+})();
+</script>
 <?php admin_footer(); ?>

@@ -3,6 +3,8 @@ CREATE TABLE IF NOT EXISTS psb_minat (
     nama_wali VARCHAR(150) NOT NULL,
     no_wa VARCHAR(40) NOT NULL,
     nama_santri VARCHAR(150) NOT NULL,
+    umur INT NULL,
+    alamat TEXT NULL,
     jenjang VARCHAR(80) NOT NULL DEFAULT '',
     catatan TEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

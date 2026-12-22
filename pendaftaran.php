@@ -238,6 +238,21 @@ penerimaan_buka('Penerimaan Santri Baru', $s, $siteName, $siteLogo);
     }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
     items.forEach(function (el) { io.observe(el); });
 })();
+(function () {
+    var visual = document.querySelector('[data-hero-rotate]');
+    if (!visual) return;
+    var photos = visual.querySelectorAll('img[data-hero-label]');
+    var caption = visual.querySelector('[data-hero-caption]');
+    if (photos.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var index = 0;
+    setInterval(function () {
+        photos[index].classList.remove('is-active');
+        index = (index + 1) % photos.length;
+        photos[index].classList.add('is-active');
+        if (caption) caption.textContent = photos[index].getAttribute('data-hero-label') || '';
+    }, 5000);
+})();
 </script>
 <?php
 penerimaan_tutup();

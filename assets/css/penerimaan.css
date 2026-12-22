@@ -12,7 +12,7 @@
 body.psb-body {
     margin: 0;
     font-family: "Poppins", "Segoe UI", sans-serif;
-    background: #f7f6f1;
+    background: var(--psb-page, var(--cream));
     color: var(--navy);
     min-height: 100vh;
     line-height: 1.6;
@@ -26,7 +26,17 @@ body.psb-body {
     color: #fff;
     border-bottom: 3px solid var(--gold);
 }
+.psb-banner {
+    background-color: var(--navy);
+    background-image: var(--psb-hero-bg, none);
+    background-size: var(--psb-hero-bg-size, auto);
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 0 0 2rem 2rem;
+    overflow: hidden;
+}
 .psb-top-hero {
+    background: transparent;
     border-bottom: 0;
 }
 
@@ -85,19 +95,19 @@ body.psb-body {
     font-weight: 650;
     font-size: 0.88rem;
 }
-.psb-nav-cta:hover { background: #dbb42e; color: var(--navy) !important; }
+.psb-nav-cta:hover { filter: brightness(1.08); color: var(--navy) !important; }
 
 .psb-hero-split {
-    background: var(--navy);
+    background: transparent;
     color: #fff;
-    border-radius: 0 0 2rem 2rem;
-    padding: 2.4rem 0 3.1rem;
+    border-radius: 0;
+    padding: 2.4rem 0 0;
 }
 .psb-hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
     gap: 2.4rem;
-    align-items: center;
+    align-items: stretch;
 }
 .psb-hero-copy .psb-kicker {
     color: var(--gold);
@@ -110,6 +120,10 @@ body.psb-body {
     font-weight: 700;
     line-height: 1.12;
     color: #fff;
+}
+.psb-hero-copy {
+    align-self: center;
+    padding-bottom: 2.4rem;
 }
 .psb-hero-copy p {
     margin: 0;
@@ -124,31 +138,63 @@ body.psb-body {
     margin-top: 1.45rem;
 }
 .psb-hero-visual {
-    min-height: 360px;
-    border-radius: 999px 999px 1.7rem 1.7rem;
+    position: relative;
+    min-height: var(--psb-hero-h, 420px);
+    height: auto;
+    align-self: stretch;
+    border-radius: 0;
     overflow: hidden;
-    background: #163056;
+    background: transparent;
     box-shadow: none;
 }
 .psb-hero-visual img {
-    width: 100%;
-    height: 100%;
-    min-height: 320px;
-    max-height: 420px;
-    object-fit: cover;
-    object-position: center var(--psb-hero-pos, center);
+    position: absolute;
+    left: var(--psb-hero-x, 50%);
+    bottom: 0;
+    top: auto;
+    transform: translateX(calc(-1 * var(--psb-hero-x, 50%)));
+    width: auto;
+    height: min(100%, var(--psb-hero-h, 420px));
+    max-width: 100%;
+    max-height: min(100%, var(--psb-hero-h, 420px));
+    object-fit: contain;
+    object-position: bottom center;
+    background: transparent;
     display: block;
+    opacity: 0;
+    transition: opacity 1s ease;
+    pointer-events: none;
+}
+.psb-hero-visual img.is-active {
+    opacity: 1;
+}
+.psb-hero-label {
+    position: absolute;
+    left: var(--psb-hero-x, 50%);
+    bottom: 0.55rem;
+    transform: translateX(calc(-1 * var(--psb-hero-x, 50%)));
+    z-index: 2;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(8, 18, 36, 0.55);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
 }
 .psb-hero-placeholder {
-    min-height: 360px;
-    height: 100%;
+    min-height: 180px;
+    height: auto;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #d7e0ee;
     font-weight: 500;
     letter-spacing: 0.02em;
-    background: #173056;
+    background: transparent;
 }
 
 .psb-main { padding: 1.4rem 0 2.5rem; }
@@ -273,7 +319,7 @@ body.psb-body {
 
 .psb-cta-banner {
     margin-top: 2.2rem;
-    background: #e8c96a;
+    background: var(--gold-light);
     color: var(--navy);
     border-radius: 1.35rem;
     padding: 1.7rem 1.8rem;
@@ -314,7 +360,7 @@ body.psb-body {
 }
 
 .psb-btn-gold { background: var(--gold); color: var(--navy); }
-.psb-btn-gold:hover { background: #dbb42e; color: var(--navy); }
+.psb-btn-gold:hover { filter: brightness(1.08); color: var(--navy); }
 .psb-btn-green { background: var(--emerald); color: #fff; }
 .psb-btn-green:hover { background: #0c6949; color: #fff; }
 .psb-btn-line {
@@ -330,7 +376,7 @@ body.psb-body {
 }
 .psb-btn-outline:hover { border-color: var(--gold); color: var(--gold-light); }
 .psb-btn-navy { background: var(--navy); color: #fff; }
-.psb-btn-navy:hover { background: #163056; color: #fff; }
+.psb-btn-navy:hover { filter: brightness(1.12); color: #fff; }
 .psb-btn-navy-line {
     background: transparent;
     color: var(--navy);
@@ -527,10 +573,25 @@ body.psb-body {
     .psb-steps { grid-template-columns: 1fr; }
     .psb-page-daftar .psb-wrap { width: min(1080px, calc(100% - 1.4rem)); }
     .psb-page-daftar .psb-top-inner { flex-direction: row; align-items: center; }
-    .psb-hero-split { padding: 1.5rem 0 1.8rem; border-radius: 0 0 1.3rem 1.3rem; }
-    .psb-hero-visual,
-    .psb-hero-visual img,
-    .psb-hero-placeholder { min-height: 260px; }
+    .psb-banner { border-radius: 0 0 1.3rem 1.3rem; }
+    .psb-hero-split { padding: 1.5rem 0 0; border-radius: 0; }
+    .psb-hero-copy { padding-bottom: 1.4rem; }
+    .psb-hero-visual {
+        min-height: min(var(--psb-hero-h, 420px), 320px);
+        height: auto;
+    }
+    .psb-hero-visual img {
+        width: auto;
+        height: min(100%, min(var(--psb-hero-h, 420px), 320px));
+        max-width: 100%;
+        max-height: min(100%, min(var(--psb-hero-h, 420px), 320px));
+    }
+    .psb-hero-label {
+        bottom: 0.4rem;
+        font-size: 0.68rem;
+        padding: 0.16rem 0.48rem;
+    }
+    .psb-hero-placeholder { min-height: 140px; }
     h1 { font-size: 1.4rem; }
     .psb-hero-copy h1 { font-size: 1.85rem; }
     .psb-main.has-hero { padding-top: 1.6rem; }
@@ -553,6 +614,9 @@ body.psb-body {
     .psb-js .psb-reveal.is-in {
         opacity: 1;
         transform: none;
+        transition: none;
+    }
+    .psb-hero-visual img {
         transition: none;
     }
 }
