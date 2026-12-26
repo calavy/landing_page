@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 // GANTI kode rahasia di bawah menjadi string acak sebelum push ke GitHub.
 // Hapus file ini dari server dan dari repo setelah selesai dipakai.
 // =====================================================================
-$SECRET = 'GANTI-KODE-RAHASIA-123';
+$SECRET = 'f20a9ebc2f7fc3f545fb8b7621206b16';
 
 $given = $_GET['kode'] ?? $_POST['kode'] ?? '';
 if (!is_string($given) || !hash_equals($SECRET, $given)) {
