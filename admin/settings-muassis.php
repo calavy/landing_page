@@ -21,8 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
             'muassis_sanad' => trim($_POST['muassis_sanad'] ?? ''),
             'muassis_vision' => trim($_POST['muassis_vision'] ?? ''),
             'muassis_quote' => trim($_POST['muassis_quote'] ?? ''),
-            'visi_text' => trim($_POST['visi_text'] ?? ''),
-            'misi_text' => trim($_POST['misi_text'] ?? ''),
         ]);
         flash('success', 'Data Muassis berhasil disimpan.');
         redirect('settings-muassis.php');
@@ -74,15 +72,8 @@ admin_header('Jejak Langkah Muassis');
                     <label class="form-label">Wasiat / Kutipan Hikmah (Blockquote)</label>
                     <textarea name="muassis_quote" class="form-control" rows="4"><?= e($s['muassis_quote'] ?? '') ?></textarea>
                 </div>
-                <div class="col-12">
-                    <label class="form-label">Visi (halaman Penerimaan Santri Baru)</label>
-                    <textarea name="visi_text" class="form-control" rows="3"><?= e($s['visi_text'] ?? '') ?></textarea>
-                </div>
-                <div class="col-12">
-                    <label class="form-label">Misi (halaman Penerimaan Santri Baru)</label>
-                    <textarea name="misi_text" class="form-control" rows="4"><?= e($s['misi_text'] ?? '') ?></textarea>
-                </div>
             </div>
+            <p class="small text-muted mt-3 mb-0">Visi &amp; Misi sekarang diatur di menu <a href="settings-profil.php">Sekilas &amp; Visi Misi</a>.</p>
             <button type="submit" class="btn btn-success mt-3">Simpan</button>
         </form>
     </div>

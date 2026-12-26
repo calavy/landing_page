@@ -31,6 +31,20 @@ $siteLogo = asset_url($s['site_logo'] ?? '', 'assets/images/logo-nme.png');
 $siteTagline = $s['site_tagline'] ?? '';
 $heroBg = asset_url($s['hero_bg_image'] ?? '', 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?auto=format&fit=crop&w=1920&q=80');
 $muassisImg = asset_url($s['muassis_image'] ?? '', 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=800&q=80');
+$aboutImg = asset_url($s['about_image'] ?? '', '');
+$aboutText = trim((string) ($s['about_text'] ?? ''));
+if ($aboutText === '') {
+    $aboutText = 'Asrama Pelajar Islam (A.P.I) Nailul Muna Gondosuli Muntilan adalah pondok pesantren putra putri yang memadukan tradisi kajian kitab kuning, tahfidzul Qur\'an, dan pembinaan akhlak dengan pembekalan keterampilan di era digital.';
+}
+$visiText = trim((string) ($s['visi_text'] ?? ''));
+if ($visiText === '') {
+    $visiText = trim((string) ($s['muassis_vision'] ?? ''));
+}
+$misiText = trim((string) ($s['misi_text'] ?? ''));
+if ($misiText === '') {
+    $misiText = 'Mendidik santri yang tafaqquh fiddin, berakhlakul karimah, mandiri, dan melek teknologi melalui kurikulum diniyah, tahfidz, dan pembiasaan adab pesantren.';
+}
+$misiItems = array_values(array_filter(array_map('trim', preg_split('/\R/', $misiText))));
 
 function statCounterValue(string $text): array
 {
@@ -66,8 +80,62 @@ require BASE_PATH . '/includes/header-beranda.php';
     </div>
 </section>
 
-<!-- ========== MUASSIS ========== -->
+<!-- ========== SEKILAS TENTANG ========== -->
 <section class="section-padding section-bg-white" id="profil">
+    <div class="container">
+        <div class="section-header">
+            <p class="section-subtitle"><?= e($s['about_subtitle'] ?? 'Sekilas Tentang') ?></p>
+            <h2 class="section-title"><?= e($s['about_title'] ?? $siteName) ?></h2>
+        </div>
+        <div class="row align-items-center g-5">
+            <div class="<?= $aboutImg !== '' ? 'col-lg-7' : 'col-lg-10 mx-auto text-center' ?>">
+                <p class="about-text"><?= nl2br(e($aboutText)) ?></p>
+            </div>
+            <?php if ($aboutImg !== ''): ?>
+            <div class="col-lg-5">
+                <img src="<?= e($aboutImg) ?>" alt="<?= e($s['about_title'] ?? $siteName) ?>" class="about-image img-fluid" loading="lazy">
+            </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
+<!-- ========== VISI & MISI ========== -->
+<section class="section-padding section-bg-mint" id="visi-misi">
+    <div class="container">
+        <div class="section-header">
+            <p class="section-subtitle"><?= e($s['visimisi_subtitle'] ?? 'Arah & Tujuan') ?></p>
+            <h2 class="section-title"><?= e($s['visimisi_title'] ?? 'Visi & Misi') ?></h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="visimisi-card card-wasiat h-100">
+                    <div class="visimisi-icon"><i class="bi bi-eye"></i></div>
+                    <h3 class="visimisi-heading">Visi</h3>
+                    <p class="visimisi-visi mb-0"><?= nl2br(e($visiText)) ?></p>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="visimisi-card card-galeri-putih h-100">
+                    <div class="visimisi-icon"><i class="bi bi-flag"></i></div>
+                    <h3 class="visimisi-heading">Misi</h3>
+                    <?php if (count($misiItems) > 1): ?>
+                    <ol class="visimisi-list mb-0">
+                        <?php foreach ($misiItems as $item): ?>
+                        <li><?= e($item) ?></li>
+                        <?php endforeach; ?>
+                    </ol>
+                    <?php else: ?>
+                    <p class="mb-0"><?= e($misiItems[0] ?? '') ?></p>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== MUASSIS ========== -->
+<section class="section-padding section-bg-white" id="muassis">
     <div class="container">
         <div class="section-header">
             <p class="section-subtitle"><?= e($s['section_muassis_subtitle'] ?? 'The Roots & Legacy') ?></p>

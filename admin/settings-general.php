@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
         }
         content()->saveSettings([
             'site_name' => trim($_POST['site_name'] ?? ''),
+            'navbar_pretitle' => trim($_POST['navbar_pretitle'] ?? ''),
             'site_logo' => $logo,
             'site_tagline' => trim($_POST['site_tagline'] ?? ''),
             'portal_url' => trim($_POST['portal_url'] ?? ''),
@@ -48,8 +49,11 @@ admin_header('Umum & Tombol Navbar');
                     <img src="<?= e($logoPreview) ?>" alt="Logo" class="preview-thumb mt-2" style="max-height:64px;width:auto;">
                 </div>
                 <div class="col-md-6">
+                    <label class="form-label">Teks di atas nama pesantren</label>
+                    <input type="text" name="navbar_pretitle" class="form-control mb-3" value="<?= e($s['navbar_pretitle'] ?? 'Pondok Pesantren Putra Putri') ?>" placeholder="Pondok Pesantren Putra Putri">
                     <label class="form-label">Nama Pesantren (teks di samping logo)</label>
                     <input type="text" name="site_name" class="form-control" value="<?= e($s['site_name'] ?? '') ?>" required>
+                    <small class="text-muted">Kosongkan teks atas jika tidak ingin ditampilkan.</small>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Tagline Kecil (di Hero)</label>

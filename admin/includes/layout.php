@@ -13,6 +13,7 @@ $menu = [
     ['file' => 'settings-apps', 'label' => 'Layanan Digital', 'icon' => 'bi-phone'],
     ['file' => 'settings-appearance', 'label' => 'Tampilan & Ukuran', 'icon' => 'bi-sliders'],
     ['file' => 'settings-hero', 'label' => 'Hero Section', 'icon' => 'bi-image'],
+    ['file' => 'settings-profil', 'label' => 'Sekilas & Visi Misi', 'icon' => 'bi-info-circle'],
     ['file' => 'settings-muassis', 'label' => 'Muassis', 'icon' => 'bi-person-badge'],
     ['file' => 'nav', 'label' => 'Menu Navigasi', 'icon' => 'bi-list'],
     ['file' => 'testimonials', 'label' => 'Testimoni Santri', 'icon' => 'bi-chat-quote'],

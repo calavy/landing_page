@@ -8,12 +8,18 @@ declare(strict_types=1);
 $landingHome = $landingHome ?? true;
 $logoSize = max(32, min(120, (int) ($s['navbar_logo_size'] ?? 58)));
 $brandHref = $landingHome ? '#beranda' : 'index.php#beranda';
+$navbarPretitle = trim((string) ($s['navbar_pretitle'] ?? 'Pondok Pesantren Putra Putri'));
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark navbar-landing fixed-top">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="<?= e($brandHref) ?>">
             <img src="<?= e($siteLogo) ?>" alt="Logo <?= e($siteName) ?>" class="navbar-logo" width="<?= $logoSize ?>" height="<?= $logoSize ?>">
-            <span class="navbar-brand-text"><?= e($siteName) ?></span>
+            <span class="navbar-brand-stack">
+                <?php if ($navbarPretitle !== ''): ?>
+                <span class="navbar-brand-pretitle"><?= e($navbarPretitle) ?></span>
+                <?php endif; ?>
+                <span class="navbar-brand-text"><?= e($siteName) ?></span>
+            </span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
