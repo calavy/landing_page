@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-define('BASE_PATH', dirname(__DIR__));
+define('BASE_PATH', __DIR__);
 require_once BASE_PATH . '/includes/bootstrap.php';
 
 if (is_logged_in()) {

@@ -116,9 +116,16 @@ require BASE_PATH . '/includes/header-psb.php';
     <h1 id="galeri">Galeri Kegiatan</h1>
     <div class="psb-kegiatan">
         <div class="psb-kegiatan-track">
-            <?php foreach ($psbGaleriSlide as $slide): ?>
-            <img src="<?= e($slide['src']) ?>" alt="<?= e($slide['alt']) ?>" width="300" height="280">
-            <?php endforeach; ?>
+            <div class="psb-kegiatan-group">
+                <?php foreach ($psbGaleriSlide as $slide): ?>
+                <img src="<?= e($slide['src']) ?>" alt="<?= e($slide['alt']) ?>" width="300" height="280">
+                <?php endforeach; ?>
+            </div>
+            <div class="psb-kegiatan-group psb-kegiatan-clone" aria-hidden="true">
+                <?php foreach ($psbGaleriSlide as $slide): ?>
+                <img src="<?= e($slide['src']) ?>" alt="" width="300" height="280">
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </section>
@@ -221,6 +228,20 @@ require BASE_PATH . '/includes/header-psb.php';
     </div>
 </div>
 </section>
+
+<?php if (maps_locations($s) !== []): ?>
+<section class="psb-section psb-reveal" id="lokasi">
+    <p class="psb-kicker"><?= e(psb_val($s, 'psb_kontak_kicker')) ?></p>
+    <h1><?= e(psb_val($s, 'psb_kontak_title')) ?></h1>
+    <?php if (trim((string) ($s['footer_address'] ?? '')) !== ''): ?>
+    <p class="psb-lokasi-alamat"><?= e((string) $s['footer_address']) ?></p>
+    <?php endif; ?>
+    <?php
+    $mapsClass = 'maps-grid maps-grid-psb';
+    require BASE_PATH . '/includes/maps_cards.php';
+    ?>
+</section>
+<?php endif; ?>
 
 <script>
 (function () {

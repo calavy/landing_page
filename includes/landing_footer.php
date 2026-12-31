@@ -12,6 +12,10 @@ $appButtons = $appButtons ?? content()->getLandingAppButtons();
                 <p class="mb-2"><i class="bi bi-pin-map me-2"></i><?= e($s['footer_address'] ?? '') ?></p>
                 <p class="mb-2"><i class="bi bi-telephone me-2"></i><a href="tel:<?= e(preg_replace('/\s+/', '', $s['footer_phone'] ?? '')) ?>"><?= e($s['footer_phone'] ?? '') ?></a></p>
                 <p class="mb-3"><i class="bi bi-envelope me-2"></i><a href="mailto:<?= e($s['footer_email'] ?? '') ?>"><?= e($s['footer_email'] ?? '') ?></a></p>
+                <?php
+                $mapsClass = 'maps-grid maps-grid-footer';
+                require BASE_PATH . '/includes/maps_cards.php';
+                ?>
                 <div class="footer-social">
                     <?php if (!empty($s['footer_whatsapp'])): ?>
                     <a href="<?= e($s['footer_whatsapp']) ?>" target="_blank" rel="noopener" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>

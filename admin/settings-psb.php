@@ -231,6 +231,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && verify_csrf($_POST['csrf_token'] ??
             'footer_instagram' => trim((string) ($_POST['footer_instagram'] ?? '')),
             'footer_youtube' => trim((string) ($_POST['footer_youtube'] ?? '')),
             'psb_footer_text' => trim((string) ($_POST['psb_footer_text'] ?? '')),
+            'map_asrama1_title' => trim((string) ($_POST['map_asrama1_title'] ?? '')),
+            'map_asrama1_query' => trim((string) ($_POST['map_asrama1_query'] ?? '')),
+            'map_asrama2_title' => trim((string) ($_POST['map_asrama2_title'] ?? '')),
+            'map_asrama2_query' => trim((string) ($_POST['map_asrama2_query'] ?? '')),
         ]);
         flash('success', 'Isi halaman penerimaan disimpan.');
         redirect('settings-psb.php#isi');
@@ -664,6 +668,10 @@ admin_header('Penerimaan Santri Baru');
                 <div class="col-md-4"><label class="form-label">Label</label><input class="form-control" name="psb_kontak_kicker" value="<?= e(psb_val($s, 'psb_kontak_kicker')) ?>"></div>
                 <div class="col-md-8"><label class="form-label">Judul</label><input class="form-control" name="psb_kontak_title" value="<?= e(psb_val($s, 'psb_kontak_title')) ?>"></div>
                 <div class="col-12"><label class="form-label">Alamat</label><textarea class="form-control" name="footer_address" rows="2"><?= e($s['footer_address'] ?? '') ?></textarea></div>
+                <div class="col-md-6"><label class="form-label">Judul maps Asrama 1</label><input class="form-control" name="map_asrama1_title" value="<?= e($s['map_asrama1_title'] ?? 'Asrama 1 Randukuning') ?>"></div>
+                <div class="col-md-6"><label class="form-label">Koordinat atau link maps Asrama 1</label><input class="form-control" name="map_asrama1_query" value="<?= e(array_key_exists('map_asrama1_query', $s) ? (string) $s['map_asrama1_query'] : maps_default_asrama1_query()) ?>"><div class="form-text">Contoh: -7.551679, 110.300825 atau link Google Maps.</div></div>
+                <div class="col-md-6"><label class="form-label">Judul maps Asrama 2</label><input class="form-control" name="map_asrama2_title" value="<?= e($s['map_asrama2_title'] ?? 'Asrama 2 Watusari') ?>"></div>
+                <div class="col-md-6"><label class="form-label">Koordinat atau link maps Asrama 2</label><input class="form-control" name="map_asrama2_query" value="<?= e(array_key_exists('map_asrama2_query', $s) ? (string) $s['map_asrama2_query'] : maps_default_asrama2_query()) ?>"><div class="form-text">Contoh: -7.5560336, 110.3003404 atau link Google Maps. Kosongkan untuk menyembunyikan kartu.</div></div>
                 <div class="col-md-4"><label class="form-label">Nomor WhatsApp</label><input class="form-control" name="footer_phone" value="<?= e(psb_whatsapp_phone()) ?>"></div>
                 <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" name="footer_email" value="<?= e($s['footer_email'] ?? '') ?>"></div>
                 <div class="col-md-4"><label class="form-label">Facebook</label><input class="form-control" name="footer_facebook" value="<?= e($s['footer_facebook'] ?? '') ?>"></div>

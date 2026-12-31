@@ -402,3 +402,99 @@ function delete_twibbon_frame(?string $relativePath): void
         @unlink($full);
     }
 }
+
+function maps_default_asrama1_query(): string
+{
+    return '-7.551679, 110.300825';
+}
+
+function maps_default_asrama2_query(): string
+{
+    return '-7.5560336, 110.3003404';
+}
+
+function maps_normalize_query(string $raw): string
+{
+    $raw = trim($raw);
+    if ($raw === '') {
+        return '';
+    }
+
+    if (preg_match('/<iframe[^>]+src=["\']([^"\']+)["\']/i', $raw, $iframe)) {
+        $raw = html_entity_decode($iframe[1], ENT_QUOTES, 'UTF-8');
+    }
+
+    if (preg_match('#^https?://#i', $raw)) {
+        $parts = parse_url($raw);
+        $query = [];
+        if (!empty($parts['query'])) {
+            parse_str((string) $parts['query'], $query);
+        }
+        foreach (['q', 'query', 'll'] as $key) {
+            if (!empty($query[$key]) && is_string($query[$key])) {
+                return trim($query[$key]);
+            }
+        }
+        $haystack = (string) ($parts['path'] ?? '') . ' ' . (string) ($parts['query'] ?? '') . ' ' . (string) ($parts['fragment'] ?? '');
+        if (preg_match('/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/', $haystack, $bang)) {
+            return $bang[1] . ', ' . $bang[2];
+        }
+        if (preg_match('/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/', $haystack, $at)) {
+            return $at[1] . ', ' . $at[2];
+        }
+    }
+
+    if (preg_match('/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/', $raw, $coords)) {
+        return $coords[1] . ', ' . $coords[2];
+    }
+
+    return $raw;
+}
+
+function maps_embed_url(string $query): string
+{
+    $query = maps_normalize_query($query);
+    if ($query === '') {
+        return '';
+    }
+    return 'https://maps.google.com/maps?q=' . rawurlencode($query) . '&z=16&output=embed';
+}
+
+function maps_open_url(string $query): string
+{
+    $query = maps_normalize_query($query);
+    if ($query === '') {
+        return '';
+    }
+    return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query);
+}
+
+/**
+ * @param array<string, mixed> $s
+ * @return list<array{title:string, query:string, embed:string, open:string}>
+ */
+function maps_locations(array $s): array
+{
+    $defaults = [
+        1 => ['title' => 'Asrama 1 Randukuning', 'query' => maps_default_asrama1_query()],
+        2 => ['title' => 'Asrama 2 Watusari', 'query' => maps_default_asrama2_query()],
+    ];
+    $locations = [];
+    foreach ($defaults as $num => $fallback) {
+        $title = trim((string) ($s['map_asrama' . $num . '_title'] ?? ''));
+        $queryRaw = array_key_exists('map_asrama' . $num . '_query', $s)
+            ? (string) $s['map_asrama' . $num . '_query']
+            : $fallback['query'];
+        $query = maps_normalize_query($queryRaw);
+        if ($query === '') {
+            continue;
+        }
+        $locations[] = [
+            'title' => $title !== '' ? $title : $fallback['title'],
+            'query' => $query,
+            'embed' => maps_embed_url($query),
+            'open' => maps_open_url($query),
+        ];
+    }
+    return $locations;
+}

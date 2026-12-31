@@ -66,7 +66,7 @@ $GLOBALS['psb_layout_app_buttons'] = $appButtons;
         . '; --psb-hero-y: ' . $heroY . '%';
     $heroRotate = $heroImage !== '' && $heroPutri !== '';
     $heroBgSlides = [];
-    foreach (psb_hero_slides($s) as $slide) {
+    foreach (psb_hero_public_slides($s) as $slide) {
         $src = psb_hero_slide_url((string) $slide['path']);
         if ($src === '') {
             continue;

@@ -477,17 +477,42 @@ function psb_hero_focus_css(array $s): string
 function psb_hero_default_slides(): array
 {
     $slides = [];
-    foreach (['images/hero-asrama.jpg', 'images/asrama.jpg'] as $file) {
+    $candidates = [
+        'images/hero-asrama.jpg',
+        'images/kelas.jpg',
+        'images/lab.jpg',
+        'images/acara.jpg',
+        'images/asrama.jpg',
+        'images/hero-bangunan.jpg',
+        'images/bangunan.jpg',
+        'images/bangunan.jpeg',
+        'images/bangunan.png',
+        'images/bangunan.webp',
+    ];
+    foreach ($candidates as $file) {
         if (is_file(BASE_PATH . '/' . $file)) {
             $slides[] = ['path' => $file];
-            break;
         }
     }
-    foreach (['images/hero-bangunan.jpg', 'images/bangunan.jpg', 'images/bangunan.jpeg', 'images/bangunan.png', 'images/bangunan.webp'] as $file) {
-        if (is_file(BASE_PATH . '/' . $file)) {
-            $slides[] = ['path' => $file];
-            break;
+    return $slides;
+}
+
+/**
+ * @param list<array{path:string}> $base
+ * @param list<array{path:string}> $extra
+ * @return list<array{path:string}>
+ */
+function psb_hero_merge_slides(array $base, array $extra): array
+{
+    $seen = [];
+    $slides = [];
+    foreach (array_merge($base, $extra) as $slide) {
+        $path = trim((string) ($slide['path'] ?? ''));
+        if ($path === '' || isset($seen[$path])) {
+            continue;
         }
+        $seen[$path] = true;
+        $slides[] = ['path' => $path];
     }
     return $slides;
 }
@@ -512,6 +537,16 @@ function psb_hero_slides(array $s): array
         $slides[] = ['path' => $path];
     }
     return $slides;
+}
+
+/** @return list<array{path:string}> */
+function psb_hero_public_slides(array $s): array
+{
+    $slides = psb_hero_slides($s);
+    if (count($slides) >= 2) {
+        return $slides;
+    }
+    return psb_hero_merge_slides($slides, psb_hero_default_slides());
 }
 
 function psb_hero_slide_url(string $path): string

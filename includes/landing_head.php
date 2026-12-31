@@ -29,7 +29,7 @@ $muassisMaxW = max(60, min(100, (int) ($s['muassis_photo_max_width'] ?? 100)));
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="assets/css/style.css?v=<?= (int) @filemtime(BASE_PATH . '/assets/css/style.css') ?>" rel="stylesheet">
     <style>
         :root {
             --navbar-logo-size: <?= $logoSize ?>px;
